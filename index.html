@@ -27,6 +27,14 @@ h1{color:var(--red);font-size:clamp(38px,11vw,64px);line-height:1.05}
 .v img{height:86%;left:50%;top:7%;transform:translateX(-50%)}
 a.game:hover .b,a.game:active .b{background:var(--red);color:#fff}
 @media (min-width:820px){main{padding:40px 28px}.games{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.sub{margin-bottom:28px}}
+/* event day: only the game of the event */
+.focus .games{grid-template-columns:repeat(var(--n),minmax(0,480px));justify-content:center}
+.focus h1{text-align:center;margin-bottom:16px}
+.focus .game{grid-template-rows:auto auto 54px 66px;padding-bottom:14px}.focus .game p{display:none}.focus .game{grid-template-rows:auto auto 54px 62px}
+.focus .game h2{font-size:clamp(22px,7vw,32px);text-align:center}.focus .game .b{min-height:60px;font-size:22px}.focus .art{aspect-ratio:1/.62}
+.focus .o img,.focus .e img{width:29%}.focus .o img:nth-child(1){left:22%;top:6%}.focus .o img:nth-child(2){right:22%;top:9%}.focus .e img:nth-child(1){width:44%;left:10%}.focus .e img:nth-child(2){width:44%;right:10%}.focus .d img:nth-child(n){width:50%}.focus .d img:nth-child(1){left:6%}.focus .d img:nth-child(2){right:6%}
+.evt{background:var(--red);color:#fff;text-align:center;padding:12px 10px;display:grid;gap:2px;line-height:1.25}.ev1{font-size:17px}.ev2{font:800 24px/1.25 "Baloo 2",Mukta,sans-serif;overflow-wrap:anywhere}.ev3{font-size:20px;font-weight:700;color:#ffdf8a}
+@media (max-width:620px){.focus .games{grid-template-columns:minmax(0,480px)}}
 </style>
 </head>
 <body>
@@ -41,5 +49,8 @@ a.game:hover .b,a.game:active .b{background:var(--red);color:#fff}
 </div>
 <p style="text-align:center;margin-top:22px"><a href="admin/index.html" style="color:var(--mute);font-weight:700;display:inline-block;padding:10px 16px;text-underline-offset:4px">एडमिन</a></p>
 </main>
+<script src="shared/config.js?v=1"></script>
+<script src="shared/store.js?v=1"></script>
+<script src="shared/home.js?v=1"></script>
 </body>
 </html>
