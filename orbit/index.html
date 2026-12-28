@@ -2672,7 +2672,7 @@ function showHome(){
   show('home')}
 (function(){if(/[?&]admin(=|&|$)/.test(location.search))return;
   ['home','lanSetup','passSetup'].forEach(x=>$(x).classList.add('hidden'));$('bootMsg').classList.remove('hidden');   // wait for the admin's choice, then show one screen
-  loadModes().then(()=>{$('bootMsg').classList.add('hidden');if(!room&&!G)showHome()});setTimeout(showEventLine,900);setTimeout(exOffer,1500);setTimeout(regOffer,1200);setInterval(()=>{if(!$('lanSetup').classList.contains('hidden')){exOffer();regOffer()}},30000);setInterval(()=>{if(!$('lanSetup').classList.contains('hidden'))showEventLine()},20000);if(localStorage.getItem('toMobile'))setTimeout(rosterLookup,1200)})();
+  loadModes().then(()=>{$('bootMsg').classList.add('hidden');if(!room&&!G){if(/[?&]register(=|&|$)/.test(location.search))regOpen();else showHome()}});setTimeout(showEventLine,900);setTimeout(exOffer,1500);setTimeout(regOffer,1200);setInterval(()=>{if(!$('lanSetup').classList.contains('hidden')){exOffer();regOffer()}},30000);setInterval(()=>{if(!$('lanSetup').classList.contains('hidden'))showEventLine()},20000);if(localStorage.getItem('toMobile'))setTimeout(rosterLookup,1200)})();
 </script>
 </body>
 </html>
