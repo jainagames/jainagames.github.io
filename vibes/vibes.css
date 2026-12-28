@@ -40,7 +40,11 @@
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
 .l{border-radius:18px;padding:14px 16px;border:3px solid #2e3192;display:grid;gap:6px;align-content:start}.l h3{font-size:22px}.l .sh{font-weight:700;font-size:17px;line-height:1.45}.l ol{margin:0;padding:0;list-style-position:inside;font-size:17px;line-height:1.5}
-.tree{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:14px;align-items:center;background:#fff;border-radius:18px;padding:12px;box-shadow:0 0 0 2px var(--line)}.tree img{width:100%;border-radius:10px}.tree ol{margin:0;padding:0;list-style-position:inside;font-weight:700}
+.tree{display:grid;justify-items:center;gap:14px;background:#fff;border-radius:18px;padding:14px;box-shadow:0 0 0 2px var(--line)}.tree img{width:min(100%,400px);height:auto;border-radius:12px}
+.six{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:400px;justify-self:center}.six li{height:42px;border-radius:12px;border:2px solid #2e3192;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;white-space:nowrap}
+.hero{justify-self:center;border:0;padding:8px;border-radius:18px;background:#a17bb5;box-shadow:0 4px 14px #0003;cursor:pointer}.hero img{display:block;height:clamp(170px,27vh,300px);width:auto;border-radius:12px}
+dialog .big{display:block;max-width:100%;max-height:calc(100vh - 230px);max-height:calc(100dvh - 230px);width:auto;height:auto;margin:auto;border-radius:12px}dialog .l{text-align:left}
+.over .tl,.over .sl,.over .mk{display:none}.bk{cursor:pointer}.bk text{font:800 40px Mukta,sans-serif;text-anchor:middle;pointer-events:none}.bk .k{font-size:27px}.bk:focus{outline:none}.fl{animation:fl .5s ease-out backwards}@keyframes fl{from{transform:scaleX(0)}}@media (prefers-reduced-motion:reduce){.fl{animation:none}}
 dialog{border:0;border-radius:20px;padding:16px;width:min(420px,calc(100vw - 28px));color:var(--ink);background:#fff}dialog::backdrop{background:#2f1a17a8}
 dialog .in{display:grid;gap:12px;text-align:center}
 /* online: one more row with the players */

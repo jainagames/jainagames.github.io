@@ -46,6 +46,7 @@ function screen(html, mood) { OL.left(); clearInterval(tick); G = null; app.inne
 function start() {
   M = null;
   screen(`<div class="page"><header class="top"><a class="ic" href="../index.html" aria-label="Jaina Games का होम">${HOME}</a><h1>Jaina Vibes</h1><i class="sn"></i></header>
+    <button class="hero" id="tr" aria-label="लेश्या वृक्ष, बड़ा देखें"><img src="tree.webp" width="468" height="627" alt="लेश्या वृक्ष: छह व्यक्ति, छह लेश्या"></button>
     <div class="seg s" style="--n:2"><button data-w="net" aria-pressed="${tab === 'net'}">ऑनलाइन</button><button data-w="one" aria-pressed="${tab === 'one'}">इसी फोन पर</button></div>
     ${tab === 'net' ? '<div class="stack" id="ol"></div>' : `    <section><h2>कितना कठिन?</h2><div class="seg" style="--n:3">${LEVELS.map(([n, t, s]) => `<button data-l="${n}">${t}<small>${s}</small></button>`).join('')}</div></section>
     <section><h2>कितने खिलाड़ी?</h2><div class="seg" style="--n:4">${[1, 2, 3, 4].map(n => `<button data-p="${n}">${n === 1 ? 'अकेले' : n}</button>`).join('')}</div></section>
@@ -55,7 +56,7 @@ function start() {
     <button class="b g" id="ln">छह लेश्या सीखें</button>
     <details class="how"><summary>कैसे खेलें</summary><ol><li>टाइल खींचकर खाली जगह पर रखें।</li><li>घुमाने के लिए टाइल दबाएँ।</li><li>हर साइड पर एक जैसी लेश्या मिलाएँ।</li></ol></details></div>`, 'home');
   all('[data-w]').forEach(b => b.onclick = () => { tab = b.dataset.w; start(); });
-  $('#ln').onclick = learn; if (tab === 'net') return OL.panel($('#ol'));
+  $('#ln').onclick = learn; $('#tr').onclick = tree; if (tab === 'net') return OL.panel($('#ol'));
   const paint = () => {
     [['l', 'level'], ['p', 'players'], ['k', 'kind']].forEach(([d, k]) => all(`[data-${d}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[d] === String(set[k]))));
     $('#kd').hidden = set.players > 1; $('#nm').hidden = set.players < 2;
@@ -144,6 +145,7 @@ function draw() {
     m.setAttribute('transform', `translate(${(G.pos[p][0] + G.pos[q][0]) / 2} ${(G.pos[p][1] + G.pos[q][1]) / 2}) scale(${k})`);
     m.firstChild.setAttribute('fill', good ? '#0b7a3e' : '#c4001d'); m.lastChild.setAttribute('d', good ? 'M-5 0l4 4 6-8' : 'M-4-4L4 4M4-4L-4 4');
   });
+  G.back?.forEach((e, p) => e.setAttribute('transform', `translate(${G.pos[p]}) scale(${k})`));
   $('#ok').textContent = ok + '/12'; return ok;
 }
 const tip = s => { $('#tip').textContent = s; };
@@ -202,6 +204,7 @@ function win() {
   M.times[M.turn] = sec(); M.help = G.help; panel();
 }
 function panel() {
+  if (!G.back) backs();
   $('.done')?.remove(); const [x, y, w, h] = G.tray, st = $('#st'), W = st.clientWidth, H = st.clientHeight, d = document.createElement('div'); d.className = 'done';
   Object.assign(d.style, G.p.wide ? { right: '4px', top: Math.max(4, H / 2 - 110) + 'px', width: Math.max(w - 8, 210) + 'px', height: Math.min(220, H - 8) + 'px' } : { left: '4px', right: '4px', top: Math.min(y, H - 128) + 'px', bottom: '4px' });
   d.innerHTML = `<p class="num">पहेली पूरी!${G.net ? ` ${G.net.marks()} अंक` : ''}</p><button class="b" id="nx">${!G.net && M.turn + 1 < set.players ? 'अगला खिलाड़ी' : 'रिज़ल्ट देखें'}</button>`; st.append(d); $('#nx').onclick = G.net ? () => G.net.result() : next; }
@@ -212,6 +215,21 @@ function quit() {
   dlg.innerHTML = `<div class="in"><h2>${multi ? 'यह पहेली छोड़ दें?' : 'खेल छोड़ दें?'}</h2><p>${multi ? `${esc(who(M.turn))} का समय नहीं गिना जाएगा।` : 'यह पहेली यहीं बंद हो जाएगी।'}</p><button class="b" id="no">खेलते रहें</button><button class="b g" id="ys">${multi ? 'छोड़कर आगे बढ़ें' : 'छोड़ दें'}</button>${multi ? '<button class="b g" id="en">पूरा खेल बंद करें</button>' : ''}</div>`;
   dlg.showModal(); $('#no').onclick = () => dlg.close(); $('#ys').onclick = () => { dlg.close(); multi ? next() : start(); }; if (multi) $('#en').onclick = () => { dlg.close(); start(); };
 }
+
+/* ---------- the back of the printed tiles: the leshya tree in the middle, the six leshyas round it ---------- */
+function backs() {
+  const sv = $('#sv'), g0 = G;
+  G.back = [...Array(7).keys()].map(p => {
+    const e = document.createElementNS(NS, 'g'), l = p && L[ORDER[p - 1]]; e.setAttribute('class', 'bk'); e.setAttribute('tabindex', 0); e.setAttribute('role', 'button'); e.setAttribute('aria-label', p ? l[2] + ' लेश्या' : 'लेश्या वृक्ष');
+    e.innerHTML = `<g class="fl" style="animation-delay:${p * .12}s"><polygon points="${hex(100)}" fill="${p ? l[0] : '#a17bb5'}" stroke="#2e3192" stroke-width="3"/>${p ? `<text y="-2" fill="${l[1]}">${l[2]}</text><text class="k" y="28" fill="${l[1]}">लेश्या</text>` : '<image href="tree.webp" x="-52" y="-69.5" width="104" height="139"/>'}</g>`;
+    e.onclick = () => p ? card(ORDER[p - 1]) : tree(); e.onkeydown = k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); e.onclick(); } }; return e;
+  });
+  setTimeout(() => { if (G !== g0) return; sv.classList.add('over'); G.back.forEach(e => sv.append(e)); snd.play('join'); draw(); }, 900);
+}
+const pop = html => { dlg.innerHTML = `<div class="in">${html}<button class="b" id="cl">बंद करें</button></div>`; dlg.showModal(); $('#cl').onclick = () => dlg.close(); };
+const names = () => `<ol class="six">${[...ORDER].map((c, i) => `<li style="background:${L[c][0]};color:${L[c][1]}">${i + 1}. ${L[c][2]}</li>`).join('')}</ol>`;
+const tree = () => pop(`<img class="big" src="tree.webp" alt="लेश्या वृक्ष: छह व्यक्ति, छह लेश्या">${names()}`);
+const card = c => pop(one(c));
 
 /* ---------- result and learning ---------- */
 function final() {
@@ -226,11 +244,12 @@ function final() {
     <section><h2>हर लेश्या क्या बताती है</h2>${six()}</section></div>`, 'none');
   snd.play('win'); $('#ag').onclick = match; $('#ch').onclick = start;
 }
-const six = () => `<div class="ls">${[...ORDER].map(c => { const [bg, ink, n, sh, q] = L[c]; return `<article class="l" style="background:${bg};color:${ink}"><h3>${n} लेश्या</h3><p class="sh">${sh.replace('। ', '।<br>')}</p><ol>${q.map(x => `<li>${x}</li>`).join('')}</ol></article>`; }).join('')}</div>`;
+const one = c => { const [bg, ink, n, sh, q] = L[c]; return `<article class="l" style="background:${bg};color:${ink}"><h3>${n} लेश्या</h3><p class="sh">${sh.replace('। ', '।<br>')}</p><ol>${q.map(x => `<li>${x}</li>`).join('')}</ol></article>`; };
+const six = () => `<div class="ls">${[...ORDER].map(one).join('')}</div>`;
 function learn() {
   screen(`<div class="page"><header class="top"><button class="ic" id="bk" aria-label="वापस">${BACK}</button><h1>छह लेश्या सीखें</h1><i class="sn"></i></header>
     <p>क्रोध, मान, माया और लोभ से युक्त मन, वचन और काया की प्रवृत्ति से होनेवाले आत्मा के अशुभ, शुभ तथा शुद्ध भावों को ‘लेश्या’ कहते हैं। लेश्या कर्मों को आत्मा से चिपकाती है।</p>
-    <div class="tree"><img src="tree.webp" alt="पेड़ से फल लेते छह व्यक्ति, हर एक की अलग लेश्या"><ol>${[...ORDER].map(c => `<li>${L[c][2]} लेश्या</li>`).join('')}</ol></div>${six()}</div>`, 'learn');
+    <div class="tree"><img src="tree.webp" alt="लेश्या वृक्ष: छह व्यक्ति, छह लेश्या">${names()}</div>${six()}</div>`, 'learn');
   $('#bk').onclick = start;
 }
 start();
