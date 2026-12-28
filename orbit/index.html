@@ -706,7 +706,7 @@ label:has(>#rosOn){display:flex;align-items:center;gap:10px;margin:8px 0}#rosOn{
   <h2>खेलने का तरीका चुनिए</h2>
   <div class="row" style="flex-direction:column;align-items:stretch">
     <button class="btn" id="modeOnline" onclick="showMode('online')">🌐 Online — Internet से (हर खिलाड़ी अपने फ़ोन पर)</button>
-    <button class="btn light" id="modePass" onclick="showMode('pass')">📱 Practice — एक ही फ़ोन पर बारी-बारी (Event में नहीं गिना जाता)</button>
+    <button class="btn light" id="modePass" onclick="showMode('pass')">📱 एक ही फ़ोन पर बारी-बारी (Event में नहीं गिना जाता)</button>
     <button class="btn light" id="modeLan" onclick="showMode('lan')">📶 एक ही Wi-Fi पर — कई फ़ोन (laptop host)</button>
   </div>
   <p class="muted"><b>नियम संक्षेप में:</b> ५-५ कार्ड बांटें। ऊपर के कार्ड से <b>आरा</b> (रंग), <b>बात</b> (विषय) या <b>ACTION</b> मिलता हो तो कार्ड खेलें। एक कार्ड बचे तो <b>“जय जिनेन्द्र”</b> बोलें।</p>
@@ -816,7 +816,7 @@ label:has(>#rosOn){display:flex;align-items:center;gap:10px;margin:8px 0}#rosOn{
   </div>
 </section>
 </main>
-<footer>Jaina Timeless Orbit · Online · <b>v12.30</b></footer>
+<footer>Jaina Timeless Orbit · Online · <b>v12.31</b></footer>
 
 <!-- colour choice for Wild / +4 -->
 <div id="colorPick" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose colour">
@@ -973,7 +973,7 @@ label:has(>#rosOn){display:flex;align-items:center;gap:10px;margin:8px 0}#rosOn{
       <label style="font-size:17px;display:block"><input type="radio" name="tblStyle" id="tbClassic" onchange="tableSave()"> 🟢 <b>Classic</b> — अभी वाला हरा table</label>
       <label style="font-size:17px;display:block"><input type="radio" name="tblStyle" id="tbWood" onchange="tableSave()"> 🪵 <b>Wood</b> — लकड़ी का बड़ा table, पूरी screen पर, कार्ड बड़े (Rummy 500 जैसा)</label>
       <label style="font-size:17px;display:block;margin-top:6px"><input type="checkbox" id="tbFinger" onchange="tableSave()"> 👆 <b>उंगली</b> — जिसकी बारी है, उसकी जगह पर उंगली टक-टक करे (कौन-सा कार्ड चलना है, यह नहीं बताती)</label>
-      <div class="muted">देखिए कैसा दिखता है: <a href="./?table=wood&modes=all" target="_blank">🪵 Wood</a> · <a href="./?table=classic&modes=all" target="_blank">🟢 Classic</a> (practice game खोलकर) · खिलाड़ी page refresh करें तो नया दिखेगा।</div>
+      <div class="muted">देखिए कैसा दिखता है: <a href="./?table=wood&modes=all" target="_blank">🪵 Wood</a> · <a href="./?table=classic&modes=all" target="_blank">🟢 Classic</a> (game खोलकर) · खिलाड़ी page refresh करें तो नया दिखेगा।</div>
       <div id="tbMsg" class="muted"></div>
     </div>
     <div id="admEvent" style="background:#fff8e2;border:2px solid #e6c766;border-radius:14px;padding:10px 12px;margin:8px 0">
@@ -1024,7 +1024,7 @@ label:has(>#rosOn){display:flex;align-items:center;gap:10px;margin:8px 0}#rosOn{
     <div id="admRoster">
       <h3>👥 Students की List</h3>
       <label style="font-size:17px"><input type="checkbox" id="rosOn" onchange="rosterToggle(this.checked)"> <b>Event के दिन सिर्फ़ list वाले students खेल सकें (हर student सिर्फ़ एक बार)</b></label>
-      <p class="muted">बाकी दिनों में practice सबके लिए खुली रहती है।</p>
+      <p class="muted">बाकी दिनों में game सबके लिए खुला रहता है।</p>
       <p class="muted">हर line में: <b>नाम, मोबाइल</b> — Excel से दोनों column copy करके यहाँ paste भी कर सकते हैं। पहले से list में हैं तो सिर्फ़ नाम बदलेगा, "खेल चुके" वाला निशान नहीं मिटेगा।</p>
       <textarea id="rosText" rows="6" style="width:100%;font-size:16px;padding:10px;border:1px solid #d9c7a0;border-radius:10px" placeholder="Sandeep Jain, 9876543210&#10;Suvarna, 9123456789"></textarea>
       <div class="tools"><button class="btn" onclick="rosterSave()">💾 List में जोड़ें</button><input type="text" id="rosFind" placeholder="नाम / मोबाइल खोजें" oninput="rosterRender()"><span id="rosCount" class="muted"></span><button class="btn light" onclick="rosterResetAll()">🔄 सब को फिर खेलने दें</button></div>
@@ -1408,7 +1408,7 @@ function paintHand(hand,myTurn,blockedAll,onlyLast){
 function renderGame(){
   if(!G)return;
   let n=G.players.length,me=current();
-  $('roomInfo').textContent=window.matchMedia('(max-width:760px)').matches?'📱 Practice':'📱 Practice · एक ही फ़ोन (Event में नहीं गिना जाता)';
+  $('roomInfo').textContent=window.matchMedia('(max-width:760px)').matches?'📱 एक फ़ोन':'📱 एक ही फ़ोन (Event में नहीं गिना जाता)';
   $('hideBtn').classList.remove('hidden');$('hideBtn').classList.toggle('on',hideBetween);
   $('turnInfo').textContent=window.matchMedia('(max-width:760px)').matches?'बारी: '+me.name:'TURN: '+me.name;
   $('youInfo').textContent=me.name;
@@ -1918,8 +1918,8 @@ function dmy(t){return new Date(t).toLocaleDateString('en-IN',{day:'numeric',mon
 async function showEventLine(){try{await fbInit();let ev=await getEvent(),el=$('eventLine');if(!el)return;
   if(!ev){el.classList.add('hidden');return}
   let now=sNow();el.classList.remove('hidden');
-  el.innerHTML=now<evDay(ev)?`⏰ <b>Event:</b> ${dmy(ev.start)}, ${hm(ev.start)} से ${hm(ev.end)} के बीच join कीजिए। <b>तब तक practice खुली है।</b>`
-    :!evToday(ev)?'✅ <b>Practice खुली है।</b> पिछले Event का नतीजा Leaderboard में है।'
+  el.innerHTML=now<evDay(ev)?`⏰ <b>Event:</b> ${dmy(ev.start)}, ${hm(ev.start)} से ${hm(ev.end)} के बीच join कीजिए। <b>तब तक game सबके लिए खुला है।</b>`
+    :!evToday(ev)?'✅ <b>Game खुला है।</b> पिछले Event का नतीजा Leaderboard में है।'
     :now<ev.start?`⏰ <b>आज का Event:</b> ${hm(ev.start)} से ${hm(ev.end)} के बीच join कीजिए। अभी game शुरू नहीं हुआ।`
     :now<=ev.end?`✅ <b>Event चालू है</b> — ${hm(ev.end)} तक join करने वाले ही इनाम के लिए eligible हैं।`
     :`⏰ Event का join समय (${dmy(ev.start)}, ${hm(ev.start)}–${hm(ev.end)}) खत्म। अब भी खेल सकते हैं, पर इनाम के लिए eligible नहीं।`}catch(e){}}
