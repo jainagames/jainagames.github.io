@@ -46,5 +46,6 @@
     draw();
   }
   draw(); setInterval(draw, 20000); window.JG = { draw };
-  if (typeof openStore === 'function') load();
+  const ready = () => window.splashReady && splashReady();
+  if (typeof openStore === 'function') load().catch(() => {}).then(ready); else ready();
 })();
