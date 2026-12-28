@@ -847,7 +847,7 @@ body:not(.tw) .table:before{display:none}
   </div>
 </section>
 </main>
-<footer>Jaina Timeless Orbit · Online · <b>v12.38</b></footer>
+<footer>Jaina Timeless Orbit · Online · <b>v12.39</b></footer>
 
 <!-- colour choice for Wild / +4 -->
 <div id="colorPick" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose colour">
@@ -1630,9 +1630,9 @@ function cardTap(i){
   let el=document.querySelector('#hand .card[data-page="'+c.page+'"]'),blocked=!!(el&&el.classList.contains('blocked'));
   // tapping the raised card again puts it back down (when it cannot be played now)
   if(selPage===c.page&&(!canActNow()||blocked)){selPage=null;hoverPage=null;markSelected();paintReader();return}
-  if(blocked){sound('select');selPage=c.page;hoverPage=null;markSelected();paintReader();notice('Ye card abhi nahi chal sakta — dobara tap karke neeche kijiye.');return}
+  if(blocked){sound('select');selPage=c.page;hoverPage=null;markSelected();paintReader();notice('यह कार्ड अभी नहीं चल सकता।');return}
   if(audioPrefs.twotap&&selPage!==c.page){sound('select');selPage=c.page;hoverPage=null;markSelected();paintReader();return}
-  if(!canActNow()){selPage=c.page;markSelected();paintReader();if(lan&&S&&S.current_id!==S.you.id)notice('Abhi '+S.current_name+' ki baari hai — aap card padh sakte hain.');return}
+  if(!canActNow()){selPage=c.page;markSelected();paintReader();if(lan&&S&&S.current_id!==S.you.id)notice('अभी '+S.current_name+' की बारी है।');return}
   playCard(i);
 }
 function zoomTop(){let t=topCardNow();if(t)zoomCard(t)}
@@ -1655,11 +1655,11 @@ function playCard(i){
 function playCardLocal(i){
   if(!G||G.over)return;
   if(G.needReveal){$('handover').classList.remove('hidden');return}
-  if(G.pending){notice('Choose a colour first.');return}
+  if(G.pending){notice('पहले आरा (रंग) चुनिए।');return}
   if(G.holdUntil&&Date.now()<G.holdUntil)return;
   let p=current(),c=p.hand[i];if(!c)return;
-  if(G.drawn&&i!==p.hand.length-1){sound('error');notice('Card uthane ke baad sirf wahi naya card chal sakte hain — ya Pass dabaiye.');return}
-  if(!legal(c)){sound('error');notice('Ye card match nahi karta — same colour, same topic ya same action chahiye.');return}
+  if(G.drawn&&i!==p.hand.length-1){sound('error');notice('अभी सिर्फ़ उठाया हुआ कार्ड चलेगा, या Pass दबाइए।');return}
+  if(!legal(c)){sound('error');notice('यह कार्ड नहीं मिलता। रंग या बात मिलनी चाहिए।');return}
   if(G.unoPending&&G.unoPending!==p.id)G.unoPending=null;
   p.hand.splice(i,1);G.discard.push(c);if(cardColor(c)!=='wild')G.color=cardColor(c);G.log.push(p.name+' ने चला: '+cardName(c));sound('card');autoRead(c);
   if(c.v==='REV'){sound('reverse');announce('reverse')}else if(c.v==='SKIP'){sound('skip');announce('skip')}else if(c.v==='+2'){sound('plus2');announce('plus2')}else if(c.v==='+4'){sound('plus4');announce('plus4')}
@@ -1793,7 +1793,7 @@ async function api(path,data={}){if(net==='online')return onlineApi(path,data);l
 function lanError(e){let m=e&&e.message||String(e);if(!m)return;if(!$('game').classList.contains('hidden')){notice(m);sound('error')}else if(!$('lobby').classList.contains('hidden'))$('lobbyMsg').textContent=m;else $('lanMessage').textContent=m}
 async function createRoom(){try{let name=$('playerName').value.trim(),mobile=$('playerMobile').value.trim();if(!name)throw Error('Enter your name');if(!/^\d{10}$/.test(mobile))throw Error('Enter a valid 10-digit mobile number');let r=await api('create',{name,mobile});room=r.code;pid=r.player_id;lan=true;G=null;showLobby(r.state,true);startPoll()}catch(e){$('lanMessage').textContent=e.message}}
 async function quickJoin(){try{let name=$('playerName').value.trim(),mobile=$('playerMobile').value.trim();if(!/^\d{10}$/.test(mobile))throw Error('10 अंक का मोबाइल नंबर लिखिए।');
-  $('lanMessage').textContent='Khaali room dhoondh rahe hain…';
+  $('lanMessage').textContent='⏳ Room ढूँढ रहे हैं…';
   let r;try{r=await api('quick',{name,mobile})}catch(e){
     if(!/permission_denied/i.test(e&&e.message||''))throw e;          // login not ready yet on this phone: wait a moment and try once more
     $('lanMessage').textContent='थोड़ा रुकिए, जुड़ रहे हैं…';
@@ -1831,16 +1831,16 @@ function renderLobby(s){$('lobbyCount').textContent=s.players.length+'/4';
 async function toggleReady(){try{let r=await api('ready',{code:room,player_id:pid});renderLobby(r.state)}catch(e){lanError(e)}}
 function saveLobbySettings(){if(net!=='online'||!room)return;api('settings',{code:room,player_id:pid,first:+$('lanFirst').value||0,kp:+$('lanKp').value,target:+$('lanTarget').value}).catch(()=>{})}
 async function startLan(){try{let f=$('lanFirst');await api('start',{code:room,player_id:pid,first:f&&f.value?+f.value:0,target:+$('lanTarget').value,kp:+$('lanKp').value});await refreshLan()}catch(e){lanError(e)}}
-async function leaveRoom(){try{if(room&&pid)await api('leave',{code:room,player_id:pid})}catch(e){}if(net==='online')oUnsubscribe();stopPoll();stopTurnClock();lan=false;room='';pid='';G=null;S=null;goHome()}
+async function leaveRoom(){stopPoll();leaveRoom.on=true;try{if(room&&pid)await api('leave',{code:room,player_id:pid})}catch(e){}if(net==='online')oUnsubscribe();stopPoll();stopTurnClock();lan=false;room='';pid='';G=null;S=null;leaveRoom.on=false;goHome()}
 function startPoll(){stopPoll();poller=setInterval(refreshLan,850);refreshLan()}
 function stopPoll(){if(poller)clearInterval(poller);poller=null}
 let busyLan=false;
 async function refreshLan(){
-  if(busyLan)return;busyLan=true;
+  if(busyLan||leaveRoom.on)return;busyLan=true;
   try{let r=await api('state',{code:room,player_id:pid});
     if(r.state.status==='lobby'){$('scorePanel').classList.add('hidden');renderLanGame._u=null;lastLanTurn=null;lastLanTopPage=null;lastLanDirection=null;show('lobby');renderLobby(r.state);$('roomLabel').textContent=roomText(r.state);$('startBtn').classList.toggle('hidden',!r.is_host||!!(net==='online'&&r.state.quick&&r.state.comp!==false))}
     else renderLanGame(r.state);
-  }catch(e){lanError(e)}finally{busyLan=false}
+  }catch(e){if(!leaveRoom.on&&room)lanError(e)}finally{busyLan=false}
 }
 let lastLanTurn=null,lastLanDirection=null,lastLanTopPage=null,lastHandKey='';
 function renderLanGame(s,force){
@@ -1898,13 +1898,13 @@ function renderLanGame(s,force){
 }
 async function playLan(i){
   if(!S||S.status!=='playing')return;
-  if(S.current_id!==S.you.id){notice('Abhi aapki baari nahi hai — '+S.current_name+' ki baari hai.');return}
-  if(S.drawn&&i!==S.you.hand.length-1){sound('error');notice('Card uthane ke baad sirf wahi naya card chal sakte hain — ya Pass dabaiye.');return}
-  let c=S.you.hand[i];if(c&&!legal(c)){sound('error');notice('Ye card match nahi karta — same colour, same topic ya same action chahiye.');return}
+  if(S.current_id!==S.you.id){notice('अभी '+S.current_name+' की बारी है।');return}
+  if(S.drawn&&i!==S.you.hand.length-1){sound('error');notice('अभी सिर्फ़ उठाया हुआ कार्ड चलेगा, या Pass दबाइए।');return}
+  let c=S.you.hand[i];if(c&&!legal(c)){sound('error');notice('यह कार्ड नहीं मिलता। रंग या बात मिलनी चाहिए।');return}
   try{let r=await api('action',{code:room,player_id:pid,action:'play',index:i});renderLanGame(r.state,true)}catch(e){lanError(e)}
 }
 async function chooseLanColor(c){try{let r=await api('action',{code:room,player_id:pid,action:'color',color:c});$('colorPick').classList.add('hidden');renderLanGame(r.state,true)}catch(e){lanError(e)}}
-async function drawLan(){if(!S||S.status!=='playing'||S.current_id!==S.you.id){notice('Draw only on your turn.');return}try{let r=await api('action',{code:room,player_id:pid,action:'draw'});if(!S.drawn)sound('draw');renderLanGame(r.state,true)}catch(e){lanError(e)}}
+async function drawLan(){if(!S||S.status!=='playing'||S.current_id!==S.you.id){notice('अभी आपकी बारी नहीं है।');return}try{let r=await api('action',{code:room,player_id:pid,action:'draw'});if(!S.drawn)sound('draw');renderLanGame(r.state,true)}catch(e){lanError(e)}}
 async function catchLan(){try{let r=await api('action',{code:room,player_id:pid,action:'catch'});sound('draw');renderLanGame(r.state,true)}catch(e){lanError(e)}}
 async function unoLan(){try{let r=await api('action',{code:room,player_id:pid,action:'uno'});sound('uno');announce('uno');renderLanGame(r.state,true)}catch(e){lanError(e)}}
 
@@ -2057,11 +2057,11 @@ function oEffect(g,c){
   else oAdvance(g);
 }
 function oPlay(g,p,idx){
-  if(g.players[g.turn].id!==p.id)throw Error('Abhi aapki baari nahi hai.');
-  if(idx<0||idx>=p.hand.length)throw Error('Invalid card.');
-  if(g.drawn===p.id&&idx!==p.hand.length-1)throw Error('Card uthane ke baad sirf wahi naya card chal sakte hain — ya Pass dabaiye.');
+  if(g.players[g.turn].id!==p.id)throw Error('अभी आपकी बारी नहीं है।');
+  if(idx<0||idx>=p.hand.length)throw Error('यह कार्ड नहीं चल सकता।');
+  if(g.drawn===p.id&&idx!==p.hand.length-1)throw Error('अभी सिर्फ़ उठाया हुआ कार्ड चलेगा, या Pass दबाइए।');
   let c=p.hand[idx],top=g.discard[g.discard.length-1];
-  if(!isLegal(c,top,g.color))throw Error('Ye card match nahi karta — same आरा, same बात ya same action chahiye.');
+  if(!isLegal(c,top,g.color))throw Error('यह कार्ड नहीं मिलता। रंग या बात मिलनी चाहिए।');
   p.hand.splice(idx,1);g.discard.push(c);if(cardColor(c)!=='wild')g.color=cardColor(c);
   g.message=p.name+' ने चला: '+cardName(c);g.log.push(g.message);
   if(!p.hand.length){g.status='finished';g.ended_at=sNow();g.winner=p.name;g.message=p.name+' ने Round जीता!';oRecord(g);return false}
@@ -2097,7 +2097,7 @@ async function oTx(code,fn){
     try{let g=oNorm(cur);out=fn(g);if(g.log&&g.log.length>15)g.log=g.log.slice(-15);return g}catch(e){err=e;return}  // return undefined = cancel; keep only the last 15 log lines online (saves Firebase data)
   });
   if(err)throw err;
-  if(!res.snapshot.exists())throw Error('Room nahi mila. Code check kijiye ya naya room banaiye.');
+  if(!res.snapshot.exists())throw Error('Room नहीं मिला। फिर से “▶ खेलें” दबाइए।');
   return {g:oNorm(res.snapshot.val()),out};
 }
 function oActiveFor(g,id){if(!g||!g.players)return false;let ps=Object.values(g.players);if(!ps.some(p=>p&&p.id===id))return false;
@@ -2141,7 +2141,7 @@ async function oMergeCheck(){
       catch(e){r=await oJoin(old,myName,ONLINE.mh,true,null);if(r.code===old){room=r.code;pid=r.player_id;return}}  // could not move: go back
       try{ONLINE.db.ref('rooms/'+old+'/p/'+oldPid).remove();ONLINE.db.ref('open/'+old).remove()}catch(e){}
       room=r.code;pid=r.player_id;lastLobbyQuick=true;S=null;
-      $('lobbyMsg').textContent='Aapko doosre khiladiyon wale room mein jod diya gaya.';
+      $('lobbyMsg').textContent='✅ दूसरे खिलाड़ी मिल गए';
       showLobby(r.state,r.state.host_id===pid);refreshLan();return;
     }
   }catch(e){}finally{oMergeCheck.busy=false}
@@ -2167,8 +2167,8 @@ async function oJoin(code,name,mh,quick,pres){
       if(pres){let now=Date.now();g.players=g.players.filter(p=>pres[p.id]||now-(p.joined||0)<20000)}  // remove people who closed the page (not the ones who just joined)
       if(g.players.length>=4){let e=Error('room full');e.skip=true;throw e}
     }else{
-      if(g.status!=='lobby')throw Error('Game shuru ho chuka hai. Usi room code aur usi mobile number se dobara judiye.');
-      if(g.players.length>=4)throw Error('Room bhar gaya hai (maximum 4 players).');
+      if(g.status!=='lobby')throw Error('यह game शुरू हो चुका है।');
+      if(g.players.length>=4)throw Error('यह room भर गया है।');
     }
     if(g.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))name=name+' '+(g.players.length+1);
     g.players=g.players.filter(p=>!p.bot);   // a real player came: the computer leaves the room
@@ -2181,7 +2181,7 @@ async function oJoin(code,name,mh,quick,pres){
       g.match={id:rid(8,'abcdefghijklmnopqrstuvwxyz0123456789'),ev,target:st.target,kp:st.kp,totals:Object.fromEntries(g.players.map(x=>[x.id,0])),round:1,first:st.first||0,over:false};
       oStart(g,g.match.first);
     }
-  })}catch(e){if(quick&&/Room nahi mila/.test(e.message||'')){e.skip=true}throw e}
+  })}catch(e){if(quick&&/Room नहीं मिला/.test(e.message||'')){e.skip=true}throw e}
   oSubscribe(code,id);await oLock(code,id);await oOpenSync(r.g);
   return {code,player_id:id,state:oState(r.g,id),reconnected:back,quick:!!r.g.quick};
 }
@@ -2203,7 +2203,7 @@ async function onlineApi(path,data){
       let fresh=og&&sNow()-(og.turn_at||og.created||0)<15*60*1000,same=og&&(og.ev||'open')===curEv;
       if(oActiveFor(og,lock.pid)&&fresh&&same)lockedRoom=lock.room}
     if(lockedRoom&&(path!=='join'||String(data.code||'').toUpperCase()===lockedRoom)){ONLINE.ev=curEv;return oJoin(lockedRoom,name,mh,false)}
-    if(lockedRoom)throw Error('Ye mobile number abhi room '+lockedRoom+' mein khel raha hai. Ek number se ek hi room mein khel sakte hain.');
+    if(lockedRoom)throw Error('यह मोबाइल नंबर अभी दूसरे room में खेल रहा है।');
     let ev=await playEvent(),now=sNow();ONLINE.ev=ev&&ev.id||'open';
     if(ev&&now<ev.start)throw Error('⏰ Game '+hm(ev.start)+' बजे शुरू होगा। '+hm(ev.start)+' से '+hm(ev.end)+' के बीच join कीजिए।');
     ONLINE.elig=!ev||now<=ev.end;
@@ -2224,14 +2224,14 @@ async function onlineApi(path,data){
   if(path==='state'){
     oSubscribe(code,me);
     let g=ONLINE.code===code&&ONLINE.cache&&ONLINE.cache.g;
-    if(!g){let snap=await oRef(code).child('g').once('value');g=snap.val();if(!g)throw Error('Room nahi mila. Code check kijiye ya naya room banaiye.')}
+    if(!g){let snap=await oRef(code).child('g').once('value');g=snap.val();if(!g)throw Error('Room नहीं मिला। फिर से “▶ खेलें” दबाइए।')}
     g=oNorm(JSON.parse(JSON.stringify(g)));
-    if(!g.players.some(p=>p.id===me))throw Error('Aap is room mein nahi hain.');
+    if(!g.players.some(p=>p.id===me))throw Error('आप इस room में नहीं हैं।');
     return {state:oState(g,me),is_host:me===g.host_id};
   }
   let extra={};
   let r=await oTx(code,g=>{
-    let p=g.players.find(x=>x.id===me);if(!p)throw Error('Aap is room mein nahi hain.');
+    let p=g.players.find(x=>x.id===me);if(!p)throw Error('आप इस room में नहीं हैं।');
     extra={};
     if(path==='leave'){
       g.players=g.players.filter(x=>x.id!==me);
@@ -2242,7 +2242,7 @@ async function onlineApi(path,data){
     }
     if(path==='rematch'){   // same room, same friends, fresh match
       if(g.status==='lobby'){p.ready=true;return}
-      if(g.status!=='finished'||!g.match||!g.match.over)throw Error('Match abhi khatam nahi hua.');
+      if(g.status!=='finished'||!g.match||!g.match.over)throw Error('खेल अभी खत्म नहीं हुआ।');
       let pres=(ONLINE.cache&&ONLINE.cache.p)||{};
       g.players=g.players.filter(x=>x.id===me||pres[x.id]);
       g.players.forEach(x=>{x.ready=true;x.hand=[];x.joined=Date.now()});
@@ -2250,7 +2250,7 @@ async function onlineApi(path,data){
       ['match','winner','score_rows','pending','uno_pending','drawn','deck','discard','turn_at'].forEach(k=>delete g[k]);
       g.status='lobby';g.created=Date.now();if(g.quick&&g.comp!==false&&g.players.length>=1)g.wait_from=sNow();else delete g.wait_from;g.message=p.name+' ने इसी Room में फिर खेलना चुना';g.log=[g.message];return;
     }
-    if(path==='ready'){if(g.status!=='lobby')throw Error('Game shuru ho chuka hai.');p.ready=!p.ready;return}
+    if(path==='ready'){if(g.status!=='lobby')throw Error('Game शुरू हो चुका है।');p.ready=!p.ready;return}
     if(path==='autostart'){   // any player's device may ask; the room decides from its own clock
       if(g.status!=='lobby'||!g.quick||g.comp===false)return;
       let pres=(ONLINE.cache&&ONLINE.cache.p)||{},now=Date.now();
@@ -2275,18 +2275,18 @@ async function onlineApi(path,data){
     if(path==='settings'){if(me!==g.host_id||g.status!=='lobby'||(g.quick&&g.comp!==false))return;g.settings={first:Math.max(0,+data.first||0),kp:[10,5,-1].includes(+data.kp)?+data.kp:10,target:Math.max(0,+data.target||0)};return}
     if(path==='claimhost'){let pres=(ONLINE.cache&&ONLINE.cache.p)||{};if(!pres[g.host_id])g.host_id=me;return}
     if(path==='start'){
-      if(g.quick&&g.comp!==false)throw Error('Competition room: game apne aap shuru hoga.');
-      if(me!==g.host_id)throw Error('Sirf host game shuru kar sakta hai.');
-      if(g.players.length<2)throw Error('Kam se kam 2 players chahiye.');
-      if(!g.players.every(x=>x.ready))throw Error('Sabhi players READY hone chahiye.');
+      if(g.quick&&g.comp!==false)throw Error('Game अपने आप शुरू होगा।');
+      if(me!==g.host_id)throw Error('सिर्फ़ host game शुरू कर सकता है।');
+      if(g.players.length<2)throw Error('कम से कम 2 खिलाड़ी चाहिए।');
+      if(!g.players.every(x=>x.ready))throw Error('सब खिलाड़ी तैयार होने चाहिए।');
       let kp=[10,5,-1].includes(+data.kp)?+data.kp:10,target=Math.max(0,+data.target||0);
       g.match={id:rid(8,'abcdefghijklmnopqrstuvwxyz0123456789'),target:data.target==null?500:target,kp,totals:Object.fromEntries(g.players.map(x=>[x.id,0])),round:1,first:+data.first||0,over:false};
       g.lb=g.lb||{};oStart(g,g.match.first);return;
     }
     if(path==='next'){
-      if(me!==g.host_id&&!g.quick)throw Error('Agla round sirf host shuru kar sakta hai.');
-      if(g.status!=='finished'||!g.match||g.match.over)throw Error('Agla round nahi — match khatam ho gaya.');
-      if(g.players.length<2)throw Error('Kam se kam 2 players chahiye.');
+      if(me!==g.host_id&&!g.quick)throw Error('अगला round host शुरू करेगा।');
+      if(g.status!=='finished'||!g.match||g.match.over)throw Error('खेल पूरा हो गया।');
+      if(g.players.length<2)throw Error('कम से कम 2 खिलाड़ी चाहिए।');
       g.match.round++;oStart(g,g.match.first||0);return;
     }
     if(path==='timeout'){   // any player's device may report it; only the first report counts
@@ -2327,17 +2327,17 @@ async function onlineApi(path,data){
       return;
     }
     if(path!=='action')throw Error('Unknown action.');
-    if(g.status!=='playing')throw Error('Game abhi chal nahi raha.');
+    if(g.status!=='playing')throw Error('Game अभी चल नहीं रहा।');
     let a=data.action;
     if(['play','draw','pass'].includes(a)&&sNow()<(g.turn_at||0))throw Error('⏳ एक पल रुकिए…');
     if(a==='play'){
-      if(g.pending)throw Error('Pehle aara (rang) chuniye.');
+      if(g.pending)throw Error('पहले आरा (रंग) चुनिए।');
       if(g.uno_pending&&g.uno_pending!==me)delete g.uno_pending;
       extra.choose_color=oPlay(g,p,parseInt(data.index,10));return;
     }
     if(a==='catch'){
       let t=g.players.find(x=>x.id===g.uno_pending);
-      if(!t||t.id===me||t.hand.length!==1)throw Error('Abhi pakadne ke liye koi nahi hai.');
+      if(!t||t.id===me||t.hand.length!==1)throw Error('अभी पकड़ने के लिए कोई नहीं है।');
       let d=oDraw(g);if(d)t.hand.push(d);delete g.uno_pending;
       g.message=p.name+' ने पकड़ा: '+t.name+' ने जय जिनेन्द्र नहीं बोला — पेनल्टी 1 कार्ड';g.log.push(g.message);return;
     }
@@ -2351,10 +2351,10 @@ async function onlineApi(path,data){
       if(g.uno_pending!==me||p.hand.length!==1)throw Error('जय जिनेन्द्र तभी बोलें जब आपके पास 2 card हों (और एक match करे) या 1 card बचा हो।');
       delete g.uno_pending;g.message=p.name+' ने जय जिनेन्द्र बोला!';g.log.push(g.message);return;
     }
-    if(g.players[g.turn].id!==me)throw Error('Abhi aapki baari nahi hai.');
+    if(g.players[g.turn].id!==me)throw Error('अभी आपकी बारी नहीं है।');
     if(a==='color'){
-      let pend=g.pending;if(!pend||pend.player!==me)throw Error('Abhi aara chunne ki zarurat nahi.');
-      if(!colors.includes(data.color))throw Error('Galat rang.');
+      let pend=g.pending;if(!pend||pend.player!==me)throw Error('अभी आरा चुनने की ज़रूरत नहीं।');
+      if(!colors.includes(data.color))throw Error('यह रंग नहीं चुन सकते।');
       g.color=data.color;delete g.pending;
       if(pend.value==='+4')oPlus4(g)
       else oAdvance(g);
@@ -2362,7 +2362,7 @@ async function onlineApi(path,data){
     }
     if(a==='draw'){
       delete g.uno_said;
-      if(g.pending)throw Error('Pehle aara (rang) chuniye.');
+      if(g.pending)throw Error('पहले आरा (रंग) चुनिए।');
       if(g.drawn===me&&Date.now()-(g.drawn_at||0)<1200)throw Error('');
       if(g.drawn===me){g.log.push(p.name+' ने Pass किया');g.message=p.name+' ने Pass किया';oAdvance(g);return}
       if(g.uno_pending&&g.uno_pending!==me)delete g.uno_pending;
