@@ -640,6 +640,30 @@ label:has(>#rosOn){display:flex;align-items:center;gap:10px;margin:8px 0}#rosOn{
 #eventCard:not(:has(>div:not(.hidden))){display:none}
 #eventLine{font-size:16px;line-height:1.5;text-align:center}#eventLine .ev-t{display:block;font-size:21px;font-weight:800;color:#8a3f0c}
 #regRow .btn{width:100%;font-size:clamp(15px,4.6vw,18px);min-height:56px;padding:10px 8px;white-space:nowrap}
+/* waiting room: what is happening, one big number, four seats that never move */
+#lobbyMsg{min-height:3em;margin:10px 0 12px;padding:10px 12px;border-radius:14px;background:#fff6dd;border:1px solid #e8d49a;font-size:16px;line-height:1.5}
+#lobbyMsg.lb-wait{display:grid;justify-items:center;gap:2px;text-align:center;font-size:18px;font-weight:700}
+#lobbyMsg.lb-wait b{font-size:56px;line-height:1.05;color:#c8402a;font-variant-numeric:tabular-nums}#lobbyMsg.lb-wait small{font-size:14.5px;color:#a33}
+.lb-seats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lb-seats .lobby-p{height:58px;padding:0 10px;display:flex;align-items:center;gap:10px;font-size:17px}.lb-seats b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-seats i{flex:none;width:28px;height:28px;border-radius:50%;background:#e9dcc0;color:#5b4730;font:800 15px/28px "Segoe UI",sans-serif;text-align:center}
+.lb-seats .me{border:2px solid #1f6446}.lb-seats .me i{background:#1f6446;color:#fff}.lb-seats .none{border-style:dashed;background:transparent}.lb-seats .none i,.lb-seats .off{opacity:.5}
+/* rules: the short version first */
+.rq{list-style:none;margin:6px 0 14px;padding:0;display:grid;gap:8px;text-align:left;counter-reset:q}
+.rq li{counter-increment:q;display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:center;font-size:17px;line-height:1.4;background:#fff8e6;border-radius:12px;padding:8px 10px}
+.rq li::before{content:counter(q);width:32px;height:32px;border-radius:50%;background:#1f6446;color:#fff;font-weight:800;text-align:center;line-height:32px}
+.rc{display:grid;gap:6px;text-align:left}.rc div{display:grid;grid-template-columns:36px 92px 1fr;gap:10px;align-items:center;font-size:16px;line-height:1.3}.rc img{width:36px;border-radius:4px;display:block}
+#rulesBox details{margin-top:14px;text-align:left}#rulesBox summary{cursor:pointer;text-align:center;font-weight:700;padding:12px;border-radius:12px;background:#f1e7d2;color:#4b3927}
+/* the green (Classic) table uses the same full-screen places as the wooden one; only the look is different */
+body:not(.tw) .table:before{display:none}
+@media (max-width:760px) and (orientation:portrait){
+  body:not(.tw){--pile-h:min(22vh,180px,34vw);--hand-h:min(24vh,185px)}
+  body:not(.tw) #game{height:calc(100vh - 8px);height:calc(100dvh - 8px);min-height:0}
+  body:not(.tw).in-game .wrap{padding:4px 6px}
+  body:not(.tw) .arena{flex:1 1 auto;min-height:0}body:not(.tw) .table{padding:8px 4px;border-radius:24px}
+  body:not(.tw) .bottom,body:not(.tw) #reader{display:none}
+}
+@media (min-width:761px) and (min-height:521px){body:not(.tw) .table{border-radius:70px;border-width:12px}}
 /* registration: three short steps, each one fits on the screen without scrolling */
 #reg{position:fixed;inset:0 0 auto 0;z-index:60;height:var(--rgh,100dvh);max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#f5eedf;overflow:hidden}
 .rg{height:100%;max-width:540px;margin:0 auto;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
@@ -752,10 +776,9 @@ label:has(>#rosOn){display:flex;align-items:center;gap:10px;margin:8px 0}#rosOn{
 
 <section id="lobby" class="panel hidden">
   <div class="topline"><span>🛕 <b id="roomLabel"></b></span><span id="lobbyCount"></span></div>
-  <h2>Lobby</h2>
-  <div id="lobbyMsg" style="min-height:4.6em;margin:6px 0 12px;padding:10px 12px;border-radius:12px;background:#fff6dd;border:1px solid #e8d49a;font-size:15px;line-height:1.5">The host can start when 2–4 players have joined. Everyone should mark Ready.</div>
+  <div id="lobbyMsg"></div>
   <div id="lobbyPlayers" class="players"></div>
-  <div class="row" style="margin-top:12px"><button class="btn" id="readyBtn" onclick="toggleReady()">I'm Ready</button><button class="btn" id="startBtn" onclick="startLan()">Start Game (Host)</button><button class="btn light hidden" id="inviteBtn" onclick="copyInvite()">🔗 Link copy करें</button><button class="btn light" onclick="leaveRoom()">Leave</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="readyBtn" onclick="toggleReady()">I'm Ready</button><button class="btn" id="startBtn" onclick="startLan()">Start Game (Host)</button><button class="btn light hidden" id="inviteBtn" onclick="copyInvite()">🔗 Link copy करें</button><button class="btn light" onclick="leaveRoom()">बाहर जाएँ</button></div>
   <div class="row" id="lanFirstRow"><label for="lanFirst" style="flex:0 0 auto">कौन शुरू करेगा? <span class="muted">(सबसे छोटा खिलाड़ी)</span></label><select id="lanFirst" onchange="saveLobbySettings()"></select></div>
 <div id="lanSettings"><div class="row"><label for="lanKp" style="flex:0 0 auto">Knowledge card के अंक</label><select id="lanKp" onchange="saveLobbySettings()"><option value="10" selected>10 अंक हर कार्ड</option><option value="5">5 अंक हर कार्ड</option><option value="-1">आरे का नंबर (१ला = 1 … छट्ठा = 6)</option></select></div>
   <div class="row"><label for="lanTarget" style="flex:0 0 auto">Match कितने अंकों तक?</label><select id="lanTarget" onchange="saveLobbySettings()"><option value="500" selected>500 अंक (UNO जैसा)</option><option value="300">300 अंक</option><option value="200">200 अंक</option><option value="100">100 अंक</option><option value="0">सिर्फ 1 round</option></select></div></div>
@@ -824,7 +847,7 @@ label:has(>#rosOn){display:flex;align-items:center;gap:10px;margin:8px 0}#rosOn{
   </div>
 </section>
 </main>
-<footer>Jaina Timeless Orbit · Online · <b>v12.37</b></footer>
+<footer>Jaina Timeless Orbit · Online · <b>v12.38</b></footer>
 
 <!-- colour choice for Wild / +4 -->
 <div id="colorPick" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose colour">
@@ -901,7 +924,18 @@ label:has(>#rosOn){display:flex;align-items:center;gap:10px;margin:8px 0}#rosOn{
   <div class="row" style="margin-top:10px"><button class="btn" onclick="$('leadBox').classList.add('hidden')">बंद करें</button></div></div>
 </div>
 <div id="rulesBox" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Rules" onclick="if(event.target===this)closeRules()">
-  <div class="dialog"><h2>कैसे खेलें — Jaina Timeless Orbit</h2>
+  <div class="dialog"><h2>कैसे खेलें</h2>
+<ol class="rq"><li>सबको 5 कार्ड मिलते हैं।</li>
+<li>बीच वाले कार्ड से रंग या बात मिले, तो वह कार्ड चलिए।</li>
+<li>न मिले तो एक कार्ड उठाइए।</li>
+<li>2 कार्ड बचें तो पहले 🙏 जय जिनेन्द्र दबाइए, फिर कार्ड चलिए।</li>
+<li>जिसके कार्ड पहले खत्म, वही विजेता।</li></ol>
+<div class="rc"><div><img src="cards/m/card-63.jpg" alt=""><b>Skip</b><span>अगले की बारी छूटेगी</span></div>
+<div><img src="cards/m/card-69.jpg" alt=""><b>Reverse</b><span>दिशा उलटी हो जाएगी</span></div>
+<div><img src="cards/m/card-75.jpg" alt=""><b>+2</b><span>अगला 2 कार्ड उठाएगा</span></div>
+<div><img src="cards/m/card-79.jpg" alt=""><b>आरा बदलो</b><span>अपना रंग चुनिए</span></div>
+<div><img src="cards/m/card-80.jpg" alt=""><b>+4</b><span>रंग चुनिए, अगला 4 उठाएगा</span></div></div>
+<details><summary>पूरे नियम</summary>
 <div class="rules">
 <ul>
 <li>इस GAME को २ से ४ PLAYER खेल सकते हैं।</li>
@@ -936,11 +970,12 @@ label:has(>#rosOn){display:flex;align-items:center;gap:10px;margin:8px 0}#rosOn{
 <li>कार्ड उठाने के बाद वह MATCH करे तो खेलिए, नहीं तो <b>Pass</b> दबाइए।</li>
 <li><b>Game बीच में बंद हो जाए:</b> वही मोबाइल नंबर डालकर फिर “▶ खेलें” दबाइए — आप अपने ही room में वापस आ जाएँगे।</li>
 <li><b>हर बारी के लिए 45 सेकंड।</b> समय खत्म होने पर 1 कार्ड अपने आप उठ जाएगा और बारी आगे चली जाएगी।</li>
-<li>📖 पढ़िए पैनल में कार्ड बड़े अक्षरों में दिखता है · 🔊 सुनिए · 📚 सभी आरे।</li>
+<li>बीच वाले कार्ड को छूने पर वह बड़ा दिखता है — 🔊 सुनिए · 📚 सभी आरे।</li>
 <li><b>Room में जुड़ना (Event):</b> पहला खिलाड़ी आते ही <b>120 सेकंड</b> तक दूसरों का इंतज़ार। 4 खिलाड़ी आ जाएँ, या 120 सेकंड पूरे हों, तो सबको अपनी जगह दिखती है और <b>15 सेकंड</b> बाद खेल शुरू। कोई नहीं आया तो <b>🤖 Computer</b> आपके साथ खेलता है।</li>
 <li><b>अंक (Event):</b> हर room में <b>सिर्फ़ 1 Round</b>। जिसके कार्ड पहले खत्म हों वह room का विजेता — उसे बाकी सबके हाथ में बचे कार्डों के अंक मिलते हैं: <b>Knowledge card = 2</b> · <b>Skip / Reverse = 5</b> · <b>आरा बदलो (Wild) / +2 / +4 = 10</b>। सब rooms में जिसके अंक सबसे ज़्यादा, वह Event विजेता। अंक बराबर हों तो जिसका <b>खेल कम समय</b> में पूरा हुआ, वह ऊपर।</li>
 </ul>
 </div>
+</details>
 <div class="row"><button class="btn" onclick="closeRules()">ठीक है</button></div></div>
 </div>
 
@@ -1253,23 +1288,25 @@ function sound(kind){
     default:swish(0,.1,2400,1000,.3);
   }
 }
-/* soft background music: tanpura-like drone (Sa-Pa) with a gentle bell now and then */
+/* background music: the same tunes as the other Jaina Games. Waiting room: lobby, game: a calm one. Soft while somebody speaks. */
+const TUNE={lobby:['lobby',48,.42],game:['shaant',48*60/58,.8]},TUNEBUF={};   // file, length of one round in seconds, loudness
 let MUS=null;
+function tuneNow(){if(!audioPrefs.master||!audioPrefs.music||!(audioPrefs.volume>0)||!audioHere())return '';return !$('game').classList.contains('hidden')?'game':!$('lobby').classList.contains('hidden')?'lobby':''}
+function tuneLoad(k){return TUNEBUF[k]||=fetch('../shared/music/'+TUNE[k][0]+'.mp3?v=2').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(d=>new Promise((ok,no)=>audioCtx.decodeAudioData(d,ok,no))).catch(e=>{setTimeout(()=>{delete TUNEBUF[k]},15000);throw e})}
 function musicUpdate(){
-  let want=audioPrefs.master&&audioPrefs.music&&audioPrefs.volume>0&&audioHere()&&!$('game').classList.contains('hidden');
-  if(want&&!MUS&&sfxInit()){
-    let ac=audioCtx,out=ac.createGain();out.gain.value=.0001;out.gain.exponentialRampToValueAtTime(.05,ac.currentTime+3);
-    let lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;out.connect(lp);lp.connect(SFX.out);lp.connect(SFX.revIn);
-    let oscs=[[130.81,0],[196,.6],[261.63,-.4],[130.81*1.003,0]].map(([f,pan])=>{let o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();
-      o.type='sawtooth';o.frequency.value=f;g.gain.value=.25;l.frequency.value=.07+Math.random()*.08;lg.gain.value=.12;l.connect(lg);lg.connect(g.gain);
-      o.connect(g);g.connect(out);o.start();l.start();return [o,l]}).flat();
-    let timer=setInterval(()=>{if(audioHere()&&audioPrefs.effects)bell(0,PENTA[Math.floor(Math.random()*PENTA.length)]/2,.05,3,.9)},9000);
-    MUS={out,oscs,timer};
-  }else if(!want&&MUS){let m=MUS;MUS=null;clearInterval(m.timer);try{m.out.gain.cancelScheduledValues(audioCtx.currentTime);m.out.gain.setTargetAtTime(.0001,audioCtx.currentTime,.4);setTimeout(()=>m.oscs.forEach(o=>{try{o.stop()}catch(e){}}),1500)}catch(e){}}
+  let k=tuneNow();if((MUS?MUS.k:'')===k)return;
+  if(MUS){let m=MUS;MUS=null;m.on=false;if(m.g){let t=audioCtx.currentTime;m.g.gain.cancelScheduledValues(t);m.g.gain.setTargetAtTime(0,t,.35);try{m.s.stop(t+2)}catch(e){}}}
+  if(!k||!sfxInit())return;
+  let m=MUS={k,on:true};
+  tuneLoad(k).then(buf=>{if(!m.on)return;let ac=audioCtx,s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+.05;
+    s.buffer=buf;s.loop=true;s.loopStart=1.2;s.loopEnd=1.2+TUNE[k][1];g.gain.setValueAtTime(0,t);g.gain.setTargetAtTime(TUNE[k][2],t,.6);
+    s.connect(g);g.connect(SFX.out);s.start(t,1.2);m.s=s;m.g=g}).catch(()=>{setTimeout(()=>{if(MUS===m)MUS=null},15000)});   // weak internet: tries again later
 }
+function musicDuck(on){if(MUS&&MUS.g)MUS.g.gain.setTargetAtTime(TUNE[MUS.k][2]*(on?.3:1),audioCtx.currentTime,.15)}
 setInterval(()=>{if(audioCtx)musicUpdate()},1500);
 ['visibilitychange','focus','blur'].forEach(ev=>window.addEventListener(ev,()=>{if(audioCtx)musicUpdate()}));
-function speak(text,queue){if(!audioPrefs.master||!audioPrefs.voice||!('speechSynthesis'in window)||!audioHere())return;try{if(!queue)speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';u.rate=.94;u.pitch=1;u.volume=audioPrefs.volume;speechSynthesis.speak(u)}catch(e){}}
+function speak(text,queue){if(!audioPrefs.master||!audioPrefs.voice||!('speechSynthesis'in window)||!audioHere())return;try{if(!queue)speechSynthesis.cancel();let vs=speechSynthesis.getVoices(),hv=vs.find(x=>/^hi\b|^hi[-_]/i.test(x.lang));if(vs.length&&!hv)return;   // no Hindi voice on this device: better silent than wrong
+  let u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';if(hv)u.voice=hv;u.rate=.94;u.pitch=1;u.volume=audioPrefs.volume;u.onstart=()=>musicDuck(true);u.onend=u.onerror=()=>musicDuck(false);speechSynthesis.speak(u)}catch(e){}}
 function announce(kind,player){
   const messages={start:'जय जिनेन्द्र। टाइमलेस ऑर्बिट शुरू करते हैं।',reverse:'रिवर्स! खेलने की दिशा बदल गई।',draw:'कार्ड उठाइए।',plus2:'दो कार्ड उठाइए।',plus4:'चार कार्ड उठाइए।',skip:'स्किप! अगली बारी।',pass:'पास।',uno:'जय जिनेन्द्र!',win:(player||'')+' विजेता हैं। बहुत बहुत बधाई!',turn:(player||'')+' की बारी।'};
   if(messages[kind])speak(messages[kind],kind==='turn'||kind==='draw');
@@ -1768,7 +1805,7 @@ async function quickJoin(){try{let name=$('playerName').value.trim(),mobile=$('p
 async function joinRoom(){try{let name=$('playerName').value.trim(),mobile=$('playerMobile').value.trim(),code=$('roomCode').value.trim().toUpperCase();if(!name||!code)throw Error('Enter your name and room code');if(!/^\d{10}$/.test(mobile))throw Error('Enter a valid 10-digit mobile number');let r=await api('join',{name,mobile,code});room=r.code||code;pid=r.player_id;lastLobbyQuick=!!r.quick;lan=true;G=null;if(r.state.status==='lobby')showLobby(r.state,false);startPoll()}catch(e){$('lanMessage').textContent=e.message}}
 function showLobby(s,host){araWatch.c=null;show('lobby');
   try{localStorage.setItem('toName',$('playerName').value.trim());localStorage.setItem('toMobile',$('playerMobile').value.trim())}catch(e){}$('roomLabel').textContent=roomText(s);$('startBtn').classList.toggle('hidden',!host);renderLobby(s)}
-function renderLobby(s){$('lobbyCount').textContent=s.players.length+'/4 players';
+function renderLobby(s){$('lobbyCount').textContent=s.players.length+'/4';
   if(net==='online'){S=Object.assign({},s,{you:s.players.find(p=>p.id===pid)||{}});if(s.quick&&s.players.length===1)oMergeCheck()}
   let onl=net==='online',evt=(ONLINE.ev||'open')!=='open';$('inviteBtn').classList.toggle('hidden',!onl||(s.quick&&!evt));   // ordinary game: nobody has to be invited
   $('readyBtn').classList.toggle('hidden',onl);lastLobbyQuick=!!s.quick;
@@ -1778,10 +1815,8 @@ function renderLobby(s){$('lobbyCount').textContent=s.players.length+'/4 players
       ['startBtn','lanFirstRow','lanSettings'].forEach(x=>$(x).classList.add('hidden'));
       let n=s.players.length,left=s.wait_from?Math.max(0,Math.ceil((s.wait_from+QUICK_WAIT*1000-sNow())/1000)):QUICK_WAIT;
       let bot=s.players.some(x=>x.bot),fs=s.full_at?Math.max(0,Math.ceil((s.full_at+FULL_WAIT*1000-sNow())/1000)):FULL_WAIT;
-      $('lobbyMsg').innerHTML=s.full_at?(bot?`🤖 कोई और नहीं आया — <b>Computer</b> आपके साथ खेलेगा।<br><b>${fs} सेकंड</b> में game शुरू।`:`✅ ${n>=4?'चारों':n} खिलाड़ी तैयार — <b>${fs} सेकंड</b> में game शुरू।<br>नीचे देखिए कौन कहाँ बैठा है।`)
-        :n<2?`⏳ <b>${left} सेकंड</b> तक दूसरे खिलाड़ियों का इंतज़ार…<br>4 खिलाड़ी आते ही ${FULL_WAIT} सेकंड में game शुरू। कोई नहीं आया तो <b>🤖 Computer</b> आपके साथ खेलेगा।`:`⏳ <b>${left} सेकंड</b> में game शुरू होगा (${n} खिलाड़ी)।<br>तब तक और खिलाड़ी आ सकते हैं — 4 होते ही तुरंत शुरू।`;
-      if(ONLINE.elig===false)$('lobbyMsg').insertAdjacentHTML('beforeend','<br><b style="color:#a33">⏰ आप join समय के बाद आए — खेल सकते हैं, पर इनाम के लिए eligible नहीं।</b>');
-      if(evt)$('lobbyMsg').insertAdjacentHTML('beforeend','<br><span style="font-size:13px">🏆 Event: सिर्फ़ 1 Round · विजेता को बाकी सबके कार्डों के अंक · पहली बारी — lottery से</span>');
+      let big=s.full_at?fs:left,say=s.full_at?(bot?'🤖 Computer के साथ खेल शुरू':'✅ खेल शुरू हो रहा है'):'⏳ खिलाड़ियों का इंतज़ार';
+      $('lobbyMsg').className='lb-wait';$('lobbyMsg').innerHTML=`<span>${say}</span><b>${big}</b>`+(ONLINE.elig===false?'<small>⏰ join का समय खत्म हो चुका था, इसलिए इनाम नहीं मिलेगा।</small>':'');
       let fl=s.full_at?s.full_at+FULL_WAIT*1000-sNow():1;
       if(n>=1&&((s.full_at&&fl<=0)||(!s.full_at&&(n>=4||left<=0||!s.wait_from)))&&Date.now()-(renderLobby._a||0)>2000){renderLobby._a=Date.now();api('autostart',{code:room,player_id:pid}).catch(()=>{})}
     }else
@@ -1791,7 +1826,7 @@ function renderLobby(s){$('lobbyCount').textContent=s.players.length+'/4 players
   let isHost=s.host_id===pid,sel=$('lanFirst');$('lanFirstRow').classList.toggle('hidden',!isHost);$('lanSettings').classList.toggle('hidden',!isHost);if(onl&&s.quick&&s.comp!==false){['startBtn','lanFirstRow','lanSettings'].forEach(x=>$(x).classList.add('hidden'));isHost=false}
   if(isHost){let v=sel.value;let opts=s.players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');if(sel._o!==opts){sel.innerHTML=opts;sel._o=opts;if(v&&+v<s.players.length)sel.value=v}}
   let me=s.players.find(p=>p.id===pid);$('readyBtn').textContent=me&&me.ready?'Not Ready':"I'm Ready";
-  if(onl&&s.quick&&s.comp!==false){$('lobbyPlayers').innerHTML='<div class="muted" style="grid-column:1/-1;font-size:14px">🪑 बैठने का क्रम — बारी इसी क्रम में घूमेगी (पहली बारी lottery से)</div>'+s.players.map((p,i)=>`<div class="lobby-p"><b>${i+1}. ${esc(p.name)}${p.id===pid?' (आप)':''}</b><div class="pill">${p.connected===false?'RECONNECTING':'✅ आ गए'}</div></div>`).join('');return}
+  if(onl&&s.quick&&s.comp!==false){$('lobbyPlayers').className='players lb-seats';$('lobbyPlayers').innerHTML=[0,1,2,3].map(i=>{let p=s.players[i];return p?`<div class="lobby-p${p.id===pid?' me':''}${p.connected===false?' off':''}"><i>${i+1}</i><b>${p.bot?'Computer':esc(p.name)}</b></div>`:`<div class="lobby-p none"><i>${i+1}</i></div>`}).join('');return}
   $('lobbyPlayers').innerHTML=s.players.map(p=>`<div class="lobby-p"><b>${esc(p.name)}</b>${p.id===s.host_id?' <span class="muted">(host)</span>':''}<div class="pill">${p.ready?'READY':'NOT READY'}${p.connected===false?' · RECONNECTING':''}</div></div>`).join('')}
 async function toggleReady(){try{let r=await api('ready',{code:room,player_id:pid});renderLobby(r.state)}catch(e){lanError(e)}}
 function saveLobbySettings(){if(net!=='online'||!room)return;api('settings',{code:room,player_id:pid,first:+$('lanFirst').value||0,kp:+$('lanKp').value,target:+$('lanTarget').value}).catch(()=>{})}

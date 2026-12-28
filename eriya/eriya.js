@@ -20,7 +20,7 @@ function start() {
     <section id="nm"></section>
     <button class="b start" id="go">खेल शुरू करें</button>`}
     <button class="b g" id="ln">सभी 24 कार्ड सीखें</button>
-    <section><h2>कैसे खेलें</h2><ol class="rules"><li>दो कार्ड खोलें। एक चित्र, एक उसका अर्थ।</li>${tab === 'net' ? '<li>जोड़ी मिली तो अंक मिलेंगे। आप लगातार खेलते रहेंगे।</li>' : '<li>जोड़ी मिली तो 1 पॉइंट और फिर से आपकी बारी।</li>'}<li>नहीं मिली तो कार्ड बंद होंगे। उनकी जगह याद रखें।</li><li>पूरे गेम में "फिर से खेलें" की जोड़ी मिले, तो एक मौका और मिलेगा।</li><li>ऑनलाइन में सब एक साथ एक जैसा बोर्ड खेलते हैं। ज़्यादा अंक वाला जीतेगा।</li></ol></section></div>`, 'home');
+    <details class="how"><summary>कैसे खेलें</summary><ol><li>दो कार्ड खोलें।</li><li>चित्र और अर्थ की जोड़ी मिले तो अंक।</li><li>न मिले तो जगह याद रखें।</li></ol></details></div>`, 'home');
   app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { tab = b.dataset.w; start(); });
   $('#ln').onclick = learn; if (tab === 'net') return OL.panel($('#ol'));
   const paint = () => {
@@ -78,7 +78,7 @@ function score() {
     : G.pts.map((p, i) => `<div class="${i === G.turn ? 'now' : ''}"><span>${esc(who(i))}</span><b class="num">${p}</b>${G.extra[i] ? '<i>1 मौका और</i>' : ''}</div>`).join('');
 }
 function box(cls, html) { const r = $('#rd'); r.className = 'rd ' + cls; r.innerHTML = html; }
-function turnBox(note) { box('turn', count === 1 ? `<div><p class="num">दो कार्ड खोलें</p><p class="mu">चित्र और उसके अर्थ की जोड़ी बनाएँ।</p></div>` : `<div><p class="num">${esc(who(G.turn))}</p><p class="mu">${note || 'आपकी बारी। दो कार्ड खोलें।'}</p></div>`); }
+function turnBox(note) { box('turn', count === 1 ? `<div><p class="num">दो कार्ड खोलें</p></div>` : `<div><p class="num">${esc(who(G.turn))}</p><p class="mu">${note || 'आपकी बारी'}</p></div>`); }
 const slot = x => { if (x == null) return '<div class="slot"></div>'; const t = G.tiles[x], c = CARDS[t.i - 1]; return t.k === 'p' || t.i === BONUS ? `<div class="slot pic"><img src="cards/${t.k}${t.i}.webp" alt="${c[0]}"></div>` : `<div class="slot"><b>${c[0]}</b><p>${c[1]}</p></div>`; };
 function tap(x) {
   if (!G || G.end || G.got.has(G.tiles[x].i)) return;

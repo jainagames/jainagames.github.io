@@ -5,7 +5,6 @@ const WAIT = 90000, MAXP = 6, READY = 4000, GLOW = 1500, HOLD = 5000, GRACE = 15
 const DEF = { c: 10, s: 10, w: 3, limit: 20 };           // correct, speed bonus (max), wrong tap (minus), seconds
 // the three games. 57 cards with 2 new cards a round: 28 rounds is the whole pack. 500 = the first player to reach 500 points ends the game
 const ROUNDS = [[14, '14 राउंड'], [28, '28 राउंड'], [500, '500 अंक']];
-const ABOUT = { 14: 'छोटा गेम। 14 राउंड, फिर रिज़ल्ट।', 28: 'पूरा गेम। 28 राउंड, कोई कार्ड दोबारा नहीं।', 500: 'जो खिलाड़ी सबसे पहले 500 अंक बनाए, वही जीते और गेम वहीं खत्म।' };
 const size = (id, md) => id === 500 ? { rounds: md === 'classic' ? 100 : 60, goal: 500 } : { rounds: id };   // a 500 game also stops after this many rounds
 const kind = m => m.goal || m.rounds;
 const lastOf = R => R.s?.end || R.meta.rounds;             // s.end = the round in which somebody reached the goal
@@ -156,31 +155,30 @@ async function home() {
   const x = ph === 'live' && done && after(e), xreg = x ? await S.get(`regu/${x.id}/${S.uid}`) : null, xdone = x ? await examDone(x, xreg) : null;
   let main;
   if (ph === 'live') {
-    main = `<div class="box stack"><h2>${esc(e.name)} अभी चालू है</h2><p class="mu">${when(e)}. ${what(e)}.</p>
+    main = `<div class="box stack"><h2>${esc(e.name)} अभी चालू है</h2><p class="mu">${tm(e.end)} तक</p>
       ${x ? (xdone ? '' : `<p style="margin:0;font-weight:700;color:var(--ok)">गेम पूरा हुआ ✓ अब परीक्षा दीजिए।</p>`) + examBox(x, xreg || {}, xdone) : isExam(e) ? examBox(e, reg, done) : done ? `<p class="big num" style="margin:0">आपके अंक: ${done.m}</p><p class="mu">आप खेल चुके हैं। रिज़ल्ट ${tm(e.end)} के बाद खुलेगा।</p>`
         : reg?.room ? `<button class="b" id="resume">गेम जारी रखें</button>`
-        : reg ? `<button class="b" id="evplay">इवेंट खेलें</button><p class="mu">एक ही मौका मिलेगा। शुरू करने से पहले इंटरनेट जाँच लें।</p>`
+        : reg ? `<button class="b" id="evplay">इवेंट खेलें</button><p class="mu">एक ही मौका मिलेगा।</p>`
         : `<button class="b" id="evreg">रजिस्टर करके खेलें</button>`}</div>
-      <p class="mu">इवेंट के समय ओपन गेम बंद रहता है।</p>`;
+`;
   } else {
-    main = (ph === 'soon' ? `<div class="box stack"><h2>${esc(e.name)}</h2><p class="mu">${when(e)}. ${what(e)}.</p>
-      ${reg ? `<p style="margin:0;font-weight:700;color:var(--ok)">आपका रजिस्ट्रेशन हो गया है। समय पर इसी फोन से आइए।</p>` : `<button class="b" id="evreg">${isExam(e) ? 'परीक्षा' : 'इवेंट'} में रजिस्टर करें</button>`}</div>` : '')
-      + `<div class="stack"><h2>${ph === 'soon' ? 'तब तक प्रैक्टिस' : 'ओपन गेम'}</h2>
-      ${modeSeg(mode)}<p class="mu" id="mt">${MODES[mode][1]}</p>
-      <div class="seg">${ROUNDS.map(([n, t]) => `<button data-r="${n}" aria-pressed="${n === pick}">${t}</button>`).join('')}</div><p class="mu" id="rt">${ABOUT[pick]}</p>
+    main = (ph === 'soon' ? `<div class="box stack"><h2>${esc(e.name)}</h2><p class="mu">${when(e)}</p>
+      ${reg ? `<p style="margin:0;font-weight:700;color:var(--ok)">रजिस्ट्रेशन हो गया ✓ इसी फोन से आइए।</p>` : `<button class="b" id="evreg">${isExam(e) ? 'परीक्षा' : 'इवेंट'} में रजिस्टर करें</button>`}</div>` : '')
+      + `<div class="stack"><h2>कौन सा गेम?</h2>
+      ${modeSeg(mode)}
+      <div class="seg">${ROUNDS.map(([n, t]) => `<button data-r="${n}" aria-pressed="${n === pick}">${t}</button>`).join('')}</div>
       <button class="b" id="quick">खेलें</button>
       <div class="row"><button class="b g" id="mk">दोस्तों का रूम बनाएँ</button><button class="b g" id="jn">रूम कोड डालें</button></div>
-      <p class="mu">2 से 6 खिलाड़ी। 90 सेकंड में कोई न आए तो कंप्यूटर खेलेगा।</p></div>`;
+      </div>`;
   }
   go('home', `<header class="hero"><div class="in"><a class="jg" href="../index.html">सभी Jaina Games</a><div class="top"><h1>Jaina Dobble</h1><button class="link" id="who">${me ? esc(me.name) : 'नाम लिखें'}</button></div>
-    <p>दो कार्ड में सिर्फ एक चित्र समान है। सबसे पहले ढूँढिए।</p>
     <div class="fan"><img src="${pic(`cards/1.webp`)}" alt="नवकार मंत्र वाला कार्ड"><img src="${pic(`cards/2.webp`)}" alt="तीर्थंकर वाला कार्ड"></div></div></header>
     <section class="sheet"><div class="in stack" style="gap:22px">${main}
-    <div class="box"><h3 style="margin-bottom:6px">अंक कैसे मिलते हैं</h3><p style="margin:0">सही चित्र <b>+${DEF.c}</b>, Speed Challenge में जल्दी का बोनस <b>+${DEF.s} तक</b>, हर गलत टैप <b>−${DEF.w}</b>। 3 गलत टैप पर वह राउंड बंद। अंक बराबर हों तो कम गलती वाला आगे, फिर कम समय वाला।</p></div>
+    <details class="how"><summary>कैसे खेलें</summary><ol><li>दोनों कार्ड में एक चित्र समान है। उसे सबसे पहले दबाएँ।</li><li>सही चित्र +${DEF.c}, गलत −${DEF.w}।</li><li>Classic Battle: पहले दबाने वाला जीते। Speed Challenge: जल्दी का बोनस +${DEF.s} तक।</li></ol></details>
     <div class="row"><button class="b g" id="res">रिज़ल्ट और लीडरबोर्ड</button><button class="b g" id="learn">57 चित्र सीखें</button></div>
     <button class="link" id="adm" style="color:var(--mute);justify-self:center">एडमिन</button></div></section>`);
-  on('[data-m]', b => { mode = b.dataset.m; $('#mt').textContent = MODES[mode][1]; $$('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-  on('[data-r]', b => { pick = +b.dataset.r; $('#rt').textContent = ABOUT[pick]; $$('[data-r]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  on('[data-m]', b => { mode = b.dataset.m; $$('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  on('[data-r]', b => { pick = +b.dataset.r; $$('[data-r]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   const bind = (id, fn) => { const b = $('#' + id); if (b) b.onclick = fn; };
   bind('who', () => signup(null, home)); bind('res', () => results()); bind('learn', () => learn()); bind('adm', () => { location.href = '../admin/index.html'; });   // one admin page for all games
   bind('quick', () => need(() => match(null, pick, mode)));
@@ -337,7 +335,7 @@ function drawWait(R, live, now) {
     go('lobby', `<header class="hero"><div class="in top"><h1 style="font-size:32px">खिलाड़ियों का इंतज़ार</h1><button class="link" id="ex">बाहर</button></div></header>
       <section class="sheet" style="margin-top:16px"><div class="in stack">
       ${m.priv ? `<div class="box stack"><p class="mu">दोस्तों को यह कोड भेजें</p><div class="code">${room.id}</div><a class="b g" style="text-align:center;text-decoration:none;line-height:32px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Jaina Dobble खेलें! रूम कोड: ' + room.id)}">WhatsApp पर भेजें</a></div>` : ''}
-      <div style="text-align:center"><div class="num" id="lf" style="font-size:88px;font-weight:800;color:var(--red);line-height:1"></div><p class="mu">सेकंड बाकी. ${modeName(m.mode)}, ${roundName(kind(m))}</p></div>
+      <div style="text-align:center"><div class="num" id="lf" style="font-size:88px;font-weight:800;color:var(--red);line-height:1"></div><p class="mu">सेकंड</p></div>
       <ol class="rank" id="pl"></ol><div class="stack" id="wb"></div></div></section>`);
     $('#ex').onclick = () => { leave(true); home(); };
   }
@@ -350,8 +348,8 @@ function drawWait(R, live, now) {
   if (room.lc && live.length > room.lc) sfx.play('join');
   room.lc = live.length;
   live.sort((a, b) => a[1].j - b[1].j);
-  $('#pl').innerHTML = Array.from({ length: MAXP }, (_, i) => live[i] ? `<li class="${live[i][0] === S.uid ? 'me' : ''}"><span class="num">${i + 1}</span><b>${esc(live[i][1].name)}</b><span></span></li>` : `<li><span class="num" style="opacity:.3">${i + 1}</span><span class="mu">खाली जगह</span><span></span></li>`).join('');
-  $('#wb').innerHTML = live.length > 1 && (S.demo || (m.priv && m.host === S.uid)) ? '<button class="b" id="st">अभी शुरू करें</button>' : live.length < 2 && !m.ev ? '<button class="b" id="st">अभी कंप्यूटर से खेलें</button>' : `<p class="mu">${live.length < 2 ? 'कोई न आया तो कंप्यूटर आपके साथ खेलेगा।' : 'समय पूरा होते ही या 6 खिलाड़ी होते ही गेम शुरू होगा।'}</p>`;
+  $('#pl').innerHTML = Array.from({ length: MAXP }, (_, i) => live[i] ? `<li class="${live[i][0] === S.uid ? 'me' : ''}"><span class="num">${i + 1}</span><b>${esc(live[i][1].name)}</b><span></span></li>` : `<li><span class="num" style="opacity:.3">${i + 1}</span><span class="mu">&nbsp;</span><span></span></li>`).join('');
+  $('#wb').innerHTML = live.length > 1 && (S.demo || (m.priv && m.host === S.uid)) ? '<button class="b" id="st">अभी शुरू करें</button>' : live.length < 2 && !m.ev ? '<button class="b" id="st">अभी कंप्यूटर से खेलें</button>' : '';
   if (S.demo && live.length < MAXP) {
     $('#wb').insertAdjacentHTML('beforeend', '<button class="b g" id="sim">टेस्ट खिलाड़ी जोड़ें</button><p class="mu">यह बटन सिर्फ ऑफलाइन टेस्ट में दिखता है।</p>');
     $('#sim').onclick = () => { const k = live.filter(p => p[1].sim).length + 1; S.set(`rooms/${room.id}/players/${S.uid}t${k}`, { name: 'टेस्ट-' + k, j: S.now(), sim: S.uid }); if (room.key) S.tx(room.key, c => c?.id === room.id ? { ...c, n: c.n + 1 } : undefined); };

@@ -18,3 +18,6 @@ a{color:inherit}img{display:block}[hidden]{display:none!important}
 .snd,.ic{flex:none;width:46px;height:46px;border:0;border-radius:12px;background:var(--deep);font-size:21px;line-height:1;padding:0;display:grid;place-items:center;text-decoration:none;color:var(--red)}
 .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* how to play: closed until somebody asks */
+.how{background:var(--soft);border-radius:16px}.how summary{cursor:pointer;font-weight:700;text-align:center;padding:13px 16px;min-height:50px;list-style:none}.how summary::-webkit-details-marker{display:none}.how summary::after{content:" ▾"}.how[open] summary::after{content:" ▴"}.how ol{margin:0;padding:0 18px 16px 38px;display:grid;gap:6px}

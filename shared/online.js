@@ -33,23 +33,22 @@ const OL = (() => {
       const done = ph === 'live' && reg?.room ? await D.get(`results/${e.id}/${S.uid}`) : null;
       x = ph === 'live' && done ? after(e) : null; xreg = x ? await D.get(`regu/${x.id}/${S.uid}`) : null;
       const xdone = x ? await examDone(x, xreg) : null;
-      if (ph === 'live') ev = `<div class="box stack"><div><h2>${esc(e.name)} अभी चालू है</h2><p class="mu">${when(e)}. ${what(e)}.</p></div>${
+      if (ph === 'live') ev = `<div class="box stack"><div><h2>${esc(e.name)} अभी चालू है</h2><p class="mu">${tm(e.end)} तक</p></div>${
         x ? (xdone ? '' : '<p class="okk">गेम पूरा हुआ ✓ अब परीक्षा दीजिए।</p>') + examBox(x, xreg, xdone)
         : done ? `<p class="big num">आपके अंक: ${done.m}</p><p class="mu">आप खेल चुके हैं। रिज़ल्ट ${tm(readyAt(e))} के बाद खुलेगा।</p>`
         : reg?.room ? '<button class="b" id="resume">गेम जारी रखें</button>'
-        : reg ? '<button class="b" id="evplay">इवेंट खेलें</button><p class="mu">एक ही मौका मिलेगा। शुरू करने से पहले इंटरनेट जाँच लें।</p>'
+        : reg ? '<button class="b" id="evplay">इवेंट खेलें</button><p class="mu">एक ही मौका मिलेगा।</p>'
         : '<button class="b" id="evreg">रजिस्टर करके खेलें</button>'}</div>`;
-      else if (ph === 'soon') ev = `<div class="box stack"><div><h2>${esc(e.name)}</h2><p class="mu">${when(e)}. ${what(e)}.</p></div>${reg ? '<p class="okk">आपका रजिस्ट्रेशन हो गया है। समय पर इसी फोन से आइए।</p>' : '<button class="b" id="evreg">इवेंट में रजिस्टर करें</button>'}</div>`;
+      else if (ph === 'soon') ev = `<div class="box stack"><div><h2>${esc(e.name)}</h2><p class="mu">${when(e)}</p></div>${reg ? '<p class="okk">रजिस्ट्रेशन हो गया ✓ इसी फोन से आइए।</p>' : '<button class="b" id="evreg">इवेंट में रजिस्टर करें</button>'}</div>`;
     } catch (z) { console.warn(z); ev = '<p class="err">इवेंट की जानकारी नहीं खुली। इंटरनेट जाँचें।</p>'; }
     if (my !== no || !h.isConnected) return;
     size ??= GM.sizes[0][0];
-    const lim = () => { const z = sizeOf(ui.g, size); return `${z[2] / 60} मिनट। ${raceText(ui.g, { c: GM.c, w: GM.w, s: GM.s })}`; };
-    h.innerHTML = ev + (ph === 'live' ? '<p class="mu">इवेंट के समय ऑनलाइन ओपन गेम बंद रहता है।</p>' : `<section><h2>${ph === 'soon' ? 'तब तक प्रैक्टिस' : 'कौन सा गेम?'}</h2><div class="seg" style="--n:3">${GM.sizes.map(([n, t, s]) => `<button data-z="${n}" aria-pressed="${n === size}">${t}<small>${s / 60} मिनट</small></button>`).join('')}</div></section>
+    h.innerHTML = ev + (ph === 'live' ? '' : `<section><h2>कौन सा गेम?</h2><div class="seg" style="--n:3">${GM.sizes.map(([n, t, s]) => `<button data-z="${n}" aria-pressed="${n === size}">${t}<small>${s / 60} मिनट</small></button>`).join('')}</div></section>
       <button class="b start" id="quick">खेलें</button><div class="two"><button class="b g" id="mk">दोस्तों का रूम बनाएँ</button><button class="b g" id="jn">रूम कोड डालें</button></div>
-      <p class="mu">2 से 6 खिलाड़ी एक साथ खेलेंगे। 90 सेकंड में कोई न आए तो कंप्यूटर खेलेगा।</p>`)
-      + `<p class="box" id="lm">${lim()}</p><div class="two"><button class="b g" id="res">रिज़ल्ट, लीडरबोर्ड</button><button class="b g" id="nam">${me ? esc(me.name) : 'नाम लिखें'}</button></div>`;
+`)
+      + `<div class="two"><button class="b g" id="res">रिज़ल्ट, लीडरबोर्ड</button><button class="b g" id="nam">${me ? esc(me.name) : 'नाम लिखें'}</button></div>`;
     const bind = (id, fn) => { const b = $('#' + id, h); if (b) b.onclick = fn; };
-    on('[data-z]', b => { size = +b.dataset.z; $$('[data-z]', h).forEach(q => q.setAttribute('aria-pressed', q === b)); $('#lm').textContent = lim(); }, h);
+    on('[data-z]', b => { size = +b.dataset.z; $$('[data-z]', h).forEach(q => q.setAttribute('aria-pressed', q === b)); }, h);
     bind('quick', () => need(() => match(null, size))); bind('mk', () => need(() => makeRoom(size))); bind('jn', () => need(joinCode));
     bind('res', () => results()); bind('nam', () => signup(null, () => panel()));
     bind('evreg', () => signup(e, () => panel())); bind('evplay', () => need(() => match(e, e.size))); bind('resume', () => need(() => enter(reg.room, e))); bind('exgo', () => examStart(x, xreg));
@@ -192,15 +191,15 @@ const OL = (() => {
     if (page !== 'lobby') {
       show('lobby', `<div class="page">${top('खिलाड़ियों का इंतज़ार', 'बाहर')}
         ${m.priv ? `<div class="box stack" style="text-align:center"><p class="mu">दोस्तों को यह कोड भेजें</p><p class="num code">${g.id}</p><a class="b g" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${GM.name} खेलें! रूम कोड: ${g.id}\n${location.origin + location.pathname}`)}">WhatsApp पर भेजें</a></div>` : ''}
-        <div style="text-align:center"><p class="num" id="lf"></p><p class="mu">सेकंड बाकी. ${sizeOf(ui.g, m.size)[1]}, ${num(m.limit / 60)} मिनट</p></div><ol class="rank" id="pl"></ol><div class="stack" id="wb"></div></div>`, 'lobby');
+        <div style="text-align:center"><p class="num" id="lf"></p><p class="mu">सेकंड</p></div><ol class="rank" id="pl"></ol><div class="stack" id="wb"></div></div>`, 'lobby');
       $('#ex').onclick = () => { leave(true); home(); }; g.pk = '';
     }
     $('#lf').textContent = s; snd.mood(s <= 10 ? 'lobbyEnd' : 'lobby'); if (s <= 5 && s > 0 && g.tk !== s) { g.tk = s; snd.play('tick'); }
     const key = live.map(p => p[0]).join(); if (g.pk === key) return; g.pk = key;
     if (g.lc && live.length > g.lc) snd.play('join'); g.lc = live.length;
     live.sort((a, b) => a[1].j - b[1].j);
-    $('#pl').innerHTML = Array.from({ length: MAXP }, (_, i) => live[i] ? `<li class="${live[i][0] === S.uid ? 'me' : ''}"><b class="num">${i + 1}</b><span>${esc(live[i][1].name)}</span><span></span></li>` : `<li><b class="num" style="opacity:.3">${i + 1}</b><span class="mu" style="font-weight:400">खाली जगह</span><span></span></li>`).join('');
-    $('#wb').innerHTML = live.length > 1 && m.priv && m.host === S.uid ? '<button class="b" id="st">अभी शुरू करें</button>' : live.length < 2 && !m.ev ? '<button class="b" id="st">अभी कंप्यूटर से खेलें</button>' : `<p class="mu" style="text-align:center">${live.length < 2 ? 'कोई न आया तो कंप्यूटर आपके साथ खेलेगा।' : 'समय पूरा होते ही या 6 खिलाड़ी होते ही गेम शुरू होगा।'}</p>`;
+    $('#pl').innerHTML = Array.from({ length: MAXP }, (_, i) => live[i] ? `<li class="${live[i][0] === S.uid ? 'me' : ''}"><b class="num">${i + 1}</b><span>${esc(live[i][1].name)}</span><span></span></li>` : `<li><b class="num" style="opacity:.3">${i + 1}</b><span class="mu" style="font-weight:400">&nbsp;</span><span></span></li>`).join('');
+    $('#wb').innerHTML = live.length > 1 && m.priv && m.host === S.uid ? '<button class="b" id="st">अभी शुरू करें</button>' : live.length < 2 && !m.ev ? '<button class="b" id="st">अभी कंप्यूटर से खेलें</button>' : '';
     if ($('#st')) $('#st').onclick = async () => { $('#st').disabled = true; if (g.key) await D.tx(g.key, c => !c ? null : c.id === g.id ? null : undefined).catch(() => {}); if (room === g) begin(live.length < 2); };
   }
 

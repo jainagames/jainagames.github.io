@@ -46,7 +46,6 @@ function screen(html, mood) { OL.left(); clearInterval(tick); G = null; app.inne
 function start() {
   M = null;
   screen(`<div class="page"><header class="top"><a class="ic" href="../index.html" aria-label="Jaina Games का होम">${HOME}</a><h1>Jaina Vibes</h1><i class="sn"></i></header>
-    <p>छह लेश्या, छह रंग। टाइलें ऐसे जमाएँ कि जुड़ने वाली हर साइड पर एक ही लेश्या हो।</p>
     <div class="seg s" style="--n:2"><button data-w="net" aria-pressed="${tab === 'net'}">ऑनलाइन</button><button data-w="one" aria-pressed="${tab === 'one'}">इसी फोन पर</button></div>
     ${tab === 'net' ? '<div class="stack" id="ol"></div>' : `    <section><h2>कितना कठिन?</h2><div class="seg" style="--n:3">${LEVELS.map(([n, t, s]) => `<button data-l="${n}">${t}<small>${s}</small></button>`).join('')}</div></section>
     <section><h2>कितने खिलाड़ी?</h2><div class="seg" style="--n:4">${[1, 2, 3, 4].map(n => `<button data-p="${n}">${n === 1 ? 'अकेले' : n}</button>`).join('')}</div></section>
@@ -54,7 +53,7 @@ function start() {
     <section id="nm"></section>
     <button class="b start" id="go">खेल शुरू करें</button>`}
     <button class="b g" id="ln">छह लेश्या सीखें</button>
-    <section><h2>कैसे खेलें</h2><ol class="rules"><li>नीचे की टाइल को खींचकर खाली जगह पर रखें।</li><li>टाइल को घुमाने के लिए उसे दबाएँ।</li><li>✓ मतलब लेश्या मिल गई, ✕ मतलब नहीं मिली।</li><li>सभी 12 साइड मिल जाएँ तो पहेली पूरी।</li>${tab === 'net' ? '<li>रूम में सबको एक जैसी पहेली मिलती है। ज़्यादा अंक वाला जीतेगा।</li><li>मदद लेने पर अंक घटेंगे।</li>' : `<li>मदद लेने पर समय में ${HELP} सेकंड जुड़ेंगे।</li><li>2 से 4 खिलाड़ी बारी-बारी खेलेंगे। सबसे कम समय वाला जीतेगा।</li>`}</ol></section></div>`, 'home');
+    <details class="how"><summary>कैसे खेलें</summary><ol><li>टाइल खींचकर खाली जगह पर रखें।</li><li>घुमाने के लिए टाइल दबाएँ।</li><li>हर साइड पर एक जैसी लेश्या मिलाएँ।</li></ol></details></div>`, 'home');
   all('[data-w]').forEach(b => b.onclick = () => { tab = b.dataset.w; start(); });
   $('#ln').onclick = learn; if (tab === 'net') return OL.panel($('#ol'));
   const paint = () => {
@@ -68,7 +67,7 @@ function start() {
 }
 function match() { M = { turn: 0, times: [] }; set.players > 1 ? pass() : play(); }
 function pass() {
-  screen(`<div class="pass"><p class="num">${esc(who(M.turn))}</p><p>आपकी बारी है। शुरू करते ही समय चलेगा।</p><button class="b start" id="go">शुरू करें</button></div>`, 'lobby');
+  screen(`<div class="pass"><p class="num">${esc(who(M.turn))}</p><p>आपकी बारी</p><button class="b start" id="go">शुरू करें</button></div>`, 'lobby');
   $('#go').onclick = () => play();
 }
 
