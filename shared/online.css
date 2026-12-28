@@ -1,0 +1,28 @@
+/* online rooms, events, exam, results and the admin page */
+label{display:grid;gap:4px;font-weight:700;font-size:15px}
+input,select,textarea{font:inherit;color:inherit;width:100%;border:2px solid var(--line);border-radius:12px;background:#fff;padding:0 12px;font-size:16px}input,select{height:48px}textarea{padding:10px 12px;resize:vertical}
+.stack{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.box{background:#fff;border-radius:18px;padding:16px;box-shadow:0 0 0 2px var(--line);margin:0}.box h2{margin:0;font-size:22px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.b{border-style:none}.b:disabled{opacity:.45}.b.s{min-height:44px;font-size:15px;padding:4px 8px}
+.link{background:none;border:0;color:var(--red);font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 4px;white-space:nowrap}
+.mu{color:var(--mute);font-size:15px}.err{color:#b00020;font-weight:700}.err:empty{display:none}.okk{color:var(--ok);font-weight:700}
+.big{font-size:27px;color:var(--red);line-height:1.2}.code{font-size:52px;color:var(--red);line-height:1}
+.seg.s button{height:50px;font-size:16px}
+.rank .me{background:#fcecc0}.rank small{display:block;color:var(--mute);font-size:14px;font-weight:400;line-height:1.3}.rank li>span{overflow-wrap:anywhere;line-height:1.3}.rank .mu{font-weight:400}
+#lf{font-size:84px;color:var(--red);line-height:1}
+dialog{border:0;border-radius:20px;padding:16px;width:min(440px,calc(100vw - 28px));color:var(--ink);background:#fff}dialog::backdrop{background:#2f1a17a8}
+dialog .stack h2{color:var(--red);font-size:22px}dialog{max-height:calc(100dvh - 28px);overflow:auto}
+.top .link{flex:none}
+/* the players and their marks during an online game */
+.strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:stretch}.strip span{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--deep);border-radius:11px;padding:0 10px;font-size:15px;white-space:nowrap}
+.strip b{font-family:"Baloo 2",Mukta;font-weight:800;font-size:20px;color:var(--red)}.strip .me{background:#fff;box-shadow:inset 0 0 0 3px var(--gold);font-weight:700}.strip .off{opacity:.45}
+.low{color:#c4001d!important}
+/* exam */
+.exw{max-width:760px;margin:auto;display:grid;gap:12px;padding:8px 14px 24px}.gt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}.gt .num{font-size:23px;color:var(--red);min-width:62px}
+.barx{height:12px;border-radius:9px;background:var(--deep);overflow:hidden}.barx i{display:block;height:100%;width:100%;background:#c98a1b}
+.exq{background:#fff;border-radius:20px;padding:18px 16px;display:grid;gap:12px;box-shadow:0 0 0 2px var(--line)}.exq h2{font:700 21px/1.4 Mukta,sans-serif;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere;margin:0}.exq .link{justify-self:center}#xs{text-align:center;min-height:23px}
+.op{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:54px;padding:8px 12px;border:2px solid var(--line);border-radius:14px;background:#fff;line-height:1.35;overflow-wrap:anywhere}
+.op b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--red)}.op[aria-pressed=true]{border-color:var(--red);background:#fcecc0}.op[aria-pressed=true] b{background:var(--red);color:#fff}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px}.pal button{height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;font-weight:700;padding:0}.pal .on{background:var(--deep);border-color:var(--deep)}.pal [aria-current]{outline:3px solid var(--red)}
+.pass{min-height:100vh;min-height:100dvh;display:grid;place-content:center;gap:16px;text-align:center;padding:20px}.pass .num{font-size:clamp(32px,10vw,54px);color:var(--red);overflow-wrap:anywhere}

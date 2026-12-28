@@ -182,7 +182,7 @@ async function home() {
   on('[data-m]', b => { mode = b.dataset.m; $('#mt').textContent = MODES[mode][1]; $$('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   on('[data-r]', b => { pick = +b.dataset.r; $('#rt').textContent = ABOUT[pick]; $$('[data-r]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   const bind = (id, fn) => { const b = $('#' + id); if (b) b.onclick = fn; };
-  bind('who', () => signup(null, home)); bind('res', () => results()); bind('learn', () => learn()); bind('adm', admin);
+  bind('who', () => signup(null, home)); bind('res', () => results()); bind('learn', () => learn()); bind('adm', () => { location.href = '../admin/index.html'; });   // one admin page for all games
   bind('quick', () => need(() => match(null, pick, mode)));
   bind('mk', () => need(() => makeRoom(pick, mode)));
   bind('jn', () => need(joinCode));

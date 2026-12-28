@@ -32,7 +32,6 @@
 .done .num{font-size:27px;color:var(--red)}.done .b{min-width:180px}
 @media (orientation:landscape) and (max-height:560px){#game{grid-template:40px minmax(0,1fr) 24px/minmax(0,1fr) 360px;gap:5px 10px;padding:5px 8px}.bar{grid-template-columns:40px minmax(0,1fr) 78px 40px}.bar .ic,.bar .snd{width:40px;height:40px}.inf .b{height:40px}.stage,.tip{grid-column:1/-1}.tip{height:24px;line-height:24px;font-size:15px}}
 /* handing the phone to the next player */
-.pass{min-height:100vh;min-height:100dvh;display:grid;place-content:center;gap:16px;text-align:center;padding:20px}.pass .num{font-size:clamp(32px,10vw,54px);color:var(--red);overflow-wrap:anywhere}
 /* result and learning */
 .win{text-align:center;display:grid;gap:2px}.win .num{font-size:clamp(30px,9vw,44px);color:var(--red);overflow-wrap:anywhere}
 .rank{list-style:none;margin:0;padding:0;background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--line);overflow:hidden}
@@ -44,3 +43,6 @@
 .tree{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:14px;align-items:center;background:#fff;border-radius:18px;padding:12px;box-shadow:0 0 0 2px var(--line)}.tree img{width:100%;border-radius:10px}.tree ol{margin:0;padding:0;list-style-position:inside;font-weight:700}
 dialog{border:0;border-radius:20px;padding:16px;width:min(420px,calc(100vw - 28px));color:var(--ink);background:#fff}dialog::backdrop{background:#2f1a17a8}
 dialog .in{display:grid;gap:12px;text-align:center}
+/* online: one more row with the players */
+#game.net{grid-template:46px 38px 50px minmax(0,1fr) 30px/minmax(0,1fr)}
+@media (orientation:landscape) and (max-height:560px){#game.net{grid-template:40px 32px minmax(0,1fr) 24px/minmax(0,1fr) 360px}#game.net .bar{grid-column:1/-1}}

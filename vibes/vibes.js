@@ -1,9 +1,9 @@
-// Jaina Vibes: seven six-coloured tiles; every two sides that meet must show the same leshya. No data leaves the phone.
-const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg'), all = s => [...app.querySelectorAll(s)];
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// Jaina Vibes: seven six-coloured tiles; every two sides that meet must show the same leshya. Alone or on one phone it needs no internet; online rooms and events come from shared/online.js.
+const { $, app, dlg, esc, rng } = J, all = s => [...app.querySelectorAll(s)];
+let R = Math.random;                                                         // online: the same numbers on every phone
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('vibes-' + k)) ?? d; } catch (e) { return d; } };
 const keep = (k, v) => { try { localStorage.setItem('vibes-' + k, JSON.stringify(v)); } catch (e) {} };
-const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const time = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const HOME = '<svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M6 9.5V20h12V9.5"/></svg>', BACK = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 
@@ -27,7 +27,7 @@ const MEET = []; for (let i = 0; i < 6; i++) MEET.push([0, i, i + 1, (i + 3) % 6
 
 function newPuzzle() {
   for (;;) {
-    const c = mix(ORDER), join = [...Array(6)].map(() => ORDER[Math.floor(Math.random() * 6)]), out = [c.join('')];   // join[i] = colour between ring tiles i and i+1
+    const c = mix(ORDER), join = [...Array(6)].map(() => ORDER[Math.floor(R() * 6)]), out = [c.join('')];   // join[i] = colour between ring tiles i and i+1
     for (let i = 0; i < 6; i++) {
       const s = Array(6).fill(''); s[(i + 3) % 6] = c[i]; s[(i + 2) % 6] = join[i]; s[(i + 4) % 6] = join[(i + 5) % 6];
       if (new Set([s[(i + 3) % 6], s[(i + 2) % 6], s[(i + 4) % 6]]).size < 3) break;
@@ -38,22 +38,25 @@ function newPuzzle() {
   }
 }
 
-let G = null, tick = 0, M = null, set = { level: 0, kind: 'print', players: 1, names: ['', '', '', ''], ...load('set', {}) };
+let G = null, tick = 0, M = null, tab = 'net', set = { level: 0, kind: 'print', players: 1, names: ['', '', '', ''], ...load('set', {}) };
 const who = i => set.names[i].trim() || `खिलाड़ी ${i + 1}`;
-function screen(html, mood) { clearInterval(tick); G = null; app.innerHTML = html; $('.sn')?.replaceWith(snd.button()); snd.mood(mood); scrollTo(0, 0); }
+function screen(html, mood) { OL.left(); clearInterval(tick); G = null; app.innerHTML = html; $('.sn')?.replaceWith(snd.button()); snd.mood(mood); scrollTo(0, 0); }
 
 /* ---------- start page ---------- */
 function start() {
   M = null;
   screen(`<div class="page"><header class="top"><a class="ic" href="../index.html" aria-label="Jaina Games का होम">${HOME}</a><h1>Jaina Vibes</h1><i class="sn"></i></header>
     <p>छह लेश्या, छह रंग। टाइलें ऐसे जमाएँ कि जुड़ने वाली हर साइड पर एक ही लेश्या हो।</p>
-    <section><h2>कितना कठिन?</h2><div class="seg" style="--n:3">${LEVELS.map(([n, t, s]) => `<button data-l="${n}">${t}<small>${s}</small></button>`).join('')}</div></section>
+    <div class="seg s" style="--n:2"><button data-w="net" aria-pressed="${tab === 'net'}">ऑनलाइन</button><button data-w="one" aria-pressed="${tab === 'one'}">इसी फोन पर</button></div>
+    ${tab === 'net' ? '<div class="stack" id="ol"></div>' : `    <section><h2>कितना कठिन?</h2><div class="seg" style="--n:3">${LEVELS.map(([n, t, s]) => `<button data-l="${n}">${t}<small>${s}</small></button>`).join('')}</div></section>
     <section><h2>कितने खिलाड़ी?</h2><div class="seg" style="--n:4">${[1, 2, 3, 4].map(n => `<button data-p="${n}">${n === 1 ? 'अकेले' : n}</button>`).join('')}</div></section>
     <section id="kd"><h2>कौन सी पहेली?</h2><div class="seg" style="--n:2"><button data-k="print">असली गेम<small>छपी हुई टाइलें</small></button><button data-k="new">नई पहेली<small>हर बार अलग</small></button></div></section>
     <section id="nm"></section>
-    <button class="b start" id="go">खेल शुरू करें</button>
+    <button class="b start" id="go">खेल शुरू करें</button>`}
     <button class="b g" id="ln">छह लेश्या सीखें</button>
-    <section><h2>कैसे खेलें</h2><ol class="rules"><li>नीचे की टाइल को खींचकर खाली जगह पर रखें।</li><li>टाइल को घुमाने के लिए उसे दबाएँ।</li><li>✓ मतलब लेश्या मिल गई, ✕ मतलब नहीं मिली।</li><li>सभी 12 साइड मिल जाएँ तो पहेली पूरी।</li><li>मदद लेने पर समय में ${HELP} सेकंड जुड़ेंगे।</li><li>2 से 4 खिलाड़ी बारी-बारी खेलेंगे। सबसे कम समय वाला जीतेगा।</li></ol></section></div>`, 'home');
+    <section><h2>कैसे खेलें</h2><ol class="rules"><li>नीचे की टाइल को खींचकर खाली जगह पर रखें।</li><li>टाइल को घुमाने के लिए उसे दबाएँ।</li><li>✓ मतलब लेश्या मिल गई, ✕ मतलब नहीं मिली।</li><li>सभी 12 साइड मिल जाएँ तो पहेली पूरी।</li>${tab === 'net' ? '<li>रूम में सबको एक जैसी पहेली मिलती है। ज़्यादा अंक वाला जीतेगा।</li><li>मदद लेने पर अंक घटेंगे।</li>' : `<li>मदद लेने पर समय में ${HELP} सेकंड जुड़ेंगे।</li><li>2 से 4 खिलाड़ी बारी-बारी खेलेंगे। सबसे कम समय वाला जीतेगा।</li>`}</ol></section></div>`, 'home');
+  all('[data-w]').forEach(b => b.onclick = () => { tab = b.dataset.w; start(); });
+  $('#ln').onclick = learn; if (tab === 'net') return OL.panel($('#ol'));
   const paint = () => {
     [['l', 'level'], ['p', 'players'], ['k', 'kind']].forEach(([d, k]) => all(`[data-${d}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[d] === String(set[k]))));
     $('#kd').hidden = set.players > 1; $('#nm').hidden = set.players < 2;
@@ -61,12 +64,12 @@ function start() {
     all('[data-n]').forEach(x => x.oninput = () => { set.names[+x.dataset.n] = x.value; keep('set', set); });
   };
   [['l', 'level', Number], ['p', 'players', Number], ['k', 'kind', String]].forEach(([d, k, f]) => all(`[data-${d}]`).forEach(b => b.onclick = () => { set[k] = f(b.dataset[d]); keep('set', set); paint(); }));
-  paint(); $('#go').onclick = match; $('#ln').onclick = learn;
+  paint(); $('#go').onclick = match;
 }
 function match() { M = { turn: 0, times: [] }; set.players > 1 ? pass() : play(); }
 function pass() {
   screen(`<div class="pass"><p class="num">${esc(who(M.turn))}</p><p>आपकी बारी है। शुरू करते ही समय चलेगा।</p><button class="b start" id="go">शुरू करें</button></div>`, 'lobby');
-  $('#go').onclick = play;
+  $('#go').onclick = () => play();
 }
 
 /* ---------- game ---------- */
@@ -77,22 +80,24 @@ const mid = (i, r) => { const a = (-120 + 60 * i) * Math.PI / 180; return [r * M
 const tileArt = s => `<g class="sp">${[...s].map((c, i) => { const a = corner((i + 5) % 6, 100), b = corner(i, 100), m = mid(i, 58); return `<path d="M0 0L${a.map(v => v.toFixed(1)).join(' ')}L${b.map(v => v.toFixed(1)).join(' ')}Z" fill="${L[c][0]}" stroke="#2e3192" stroke-width="2.5" stroke-linejoin="round"/><text x="${m[0].toFixed(1)}" y="${(m[1] + 7).toFixed(1)}" fill="${L[c][1]}">${L[c][2]}</text>`; }).join('')}</g><image href="soul.webp" x="-29" y="-29" width="58" height="58"/><polygon class="rim" points="${hex(100)}"/>`;
 const side = (t, e) => t.s[(((e - t.r) % 6) + 6) % 6];
 
-function play() {
-  const sol = set.players === 1 && set.kind === 'print' ? PRINT : newPuzzle(), fix = LEVELS[set.level][3];
-  screen(`<div id="game"><header class="bar"><button class="ic" id="bk" aria-label="खेल छोड़ें">${BACK}</button><h1>${set.players > 1 ? esc(who(M.turn)) : 'Jaina Vibes'}</h1><span class="num" id="tm">0:00</span><i class="sn"></i></header>
-    <div class="inf"><div><span>मिली हुई साइड</span><b class="num" id="ok">0/12</b></div><button class="b g" id="hp">मदद (+${HELP} सेकंड)</button></div>
+function play(net) {
+  R = net ? rng(net.seed) : Math.random;
+  const one = set.players === 1 || net, sol = !net && one && set.kind === 'print' ? PRINT : newPuzzle(), fix = LEVELS[net ? net.size : set.level][3];
+  screen(`<div id="game" class="${net ? 'net' : ''}"><header class="bar"><button class="ic" id="bk" aria-label="खेल छोड़ें">${BACK}</button><h1>${one ? 'Jaina Vibes' : esc(who(M.turn))}</h1><span class="num" id="tm">0:00</span><i class="sn"></i></header>
+    ${net ? '<div class="strip" id="strip"></div>' : ''}<div class="inf"><div><span>मिली हुई साइड</span><b class="num" id="ok">0/12</b></div><button class="b g" id="hp">मदद (${net ? `−${net.w} अंक` : `+${HELP} सेकंड`})</button></div>
     <div class="stage" id="st"><svg id="sv" aria-label="पहेली"></svg></div><p class="tip" id="tip" aria-live="polite">टाइल खींचकर रखें। घुमाने के लिए दबाएँ।</p></div>`, 'round');
   const order = mix([0, 1, 2, 3, 4, 5, 6]);
-  G = { sol, t0: Date.now(), help: 0, sel: null, tiles: sol.map((s, i) => { const lock = fix.includes(i); return { i, s, r: lock ? 0 : 1 + Math.floor(Math.random() * 5), at: lock ? i : null, lock, bay: order.indexOf(i) }; }) };
+  G = { sol, net, t0: Date.now(), help: 0, sel: null, tiles: sol.map((s, i) => { const lock = fix.includes(i); return { i, s, r: lock ? 0 : 1 + Math.floor(R() * 5), at: lock ? i : null, lock, bay: order.indexOf(i) }; }) };
   // the tray has no gaps: number the loose tiles 0,1,2...
   G.tiles.filter(t => !t.lock).sort((a, b) => a.bay - b.bay).forEach((t, k) => t.bay = k); G.bays = G.tiles.filter(t => !t.lock).length;
+  if (net?.saved) { G.help = net.saved.h; net.saved.t.forEach(([at, r, lock, bay], i) => Object.assign(G.tiles[i], { at, r, lock: !!lock, bay })); }
   const sv = $('#sv'), add = (tag, cls, html) => { const g = document.createElementNS(NS, tag); g.setAttribute('class', cls); if (html) g.innerHTML = html; sv.append(g); return g; };
   G.slots = [...Array(7).keys()].map(p => { const e = add('polygon', 'sl'); e.setAttribute('points', hex(97)); e.setAttribute('tabindex', 0); e.setAttribute('role', 'button'); e.setAttribute('aria-label', `जगह ${p + 1}`); e.onclick = () => slotTap(p); e.onkeydown = k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); slotTap(p); } }; return e; });
   G.tiles.forEach(t => { t.el = add('g', 'tl', tileArt(t.s)); t.el.setAttribute('tabindex', 0); t.el.setAttribute('role', 'button'); t.el.setAttribute('aria-label', `टाइल ${t.i + 1}: ${[...t.s].map(c => L[c][2]).join(', ')}`); t.el.onkeydown = k => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); tileTap(t); } }; });
   G.marks = MEET.map(() => { const e = add('g', 'mk', '<circle r="11" stroke="#fff" stroke-width="2.5"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'); return e; });
   drag(sv);
   $('#bk').onclick = quit; $('#hp').onclick = help;
-  const g = G; tick = setInterval(() => { if (G === g && !g.end) $('#tm').textContent = time(sec()); }, 300);
+  const g = G; if (!net) tick = setInterval(() => { if (G === g && !g.end) $('#tm').textContent = time(sec()); }, 300);
   lay(); draw();
 }
 const sec = () => Math.floor(((G.end || Date.now()) - G.t0) / 1000) + G.help * HELP;
@@ -120,7 +125,7 @@ function lay() {
   const x0 = p.wide ? W - p.tw : (W - p.tw) / 2, y0 = p.wide ? (H - p.th) / 2 : H - p.th; G.tray = [x0, y0, p.tw, p.th];
   G.bay = [...Array(n).keys()].map(k => { const row = Math.floor(k / p.cols), inRow = row === p.rows - 1 ? n - row * p.cols : p.cols, cw = p.tw / p.cols; return [x0 + (p.tw - inRow * cw) / 2 + cw * (k % p.cols + .5), y0 + (row + .5) * (p.th / p.rows)]; });
 }
-addEventListener('resize', () => { if (G) { lay(); draw(); if (G.end) panel(); } });
+addEventListener('resize', () => { if (G) { lay(); draw(); if (G.end && !G.net) panel(); } });
 const at = p => G.tiles.find(t => t.at === p);
 function draw() {
   const k = G.p.R / 100;
@@ -143,7 +148,11 @@ function draw() {
   $('#ok').textContent = ok + '/12'; return ok;
 }
 const tip = s => { $('#tip').textContent = s; };
-function check() { const ok = draw(); if (ok === 12 && !G.end) win(); }
+function check() {
+  const ok = draw(), n = G.net; if (G.end) return;
+  if (n) n.progress(ok, G.help, ok === 12, { h: G.help, t: G.tiles.map(t => [t.at, t.r, t.lock ? 1 : 0, t.bay]) });
+  if (ok === 12) win();
+}
 function toBay(t) { const used = G.tiles.filter(x => x !== t && x.at == null && !x.lock).map(x => x.bay); t.at = null; if (used.includes(t.bay)) t.bay = [...Array(G.bays).keys()].find(b => !used.includes(b)); }
 function place(t, p) {
   const o = at(p); if (o === t) return true; if (o?.lock) { tip('लाल किनारे वाली टाइल पक्की है।'); return false; }
@@ -189,7 +198,8 @@ function help() {
   tip('एक टाइल सही जगह रख दी।'); snd.play('join'); check();
 }
 function win() {
-  G.end = Date.now(); G.sel = null; G.tiles.forEach(t => t.lock = false); $('#tm').textContent = time(sec()); $('#hp').disabled = true; tip(''); draw(); snd.play('right');
+  G.end = Date.now(); G.sel = null; if (G.net) { $('#hp').disabled = true; tip('पहेली पूरी!'); draw(); snd.play('right'); return; }
+  G.tiles.forEach(t => t.lock = false); $('#tm').textContent = time(sec()); $('#hp').disabled = true; tip(''); draw(); snd.play('right');
   M.times[M.turn] = sec(); M.help = G.help; panel();
 }
 function panel() {
@@ -198,7 +208,7 @@ function panel() {
   d.innerHTML = `<p class="num">पहेली पूरी!</p><button class="b" id="nx">${M.turn + 1 < set.players ? 'अगला खिलाड़ी' : 'रिज़ल्ट देखें'}</button>`; st.append(d); $('#nx').onclick = next; }
 function next() { M.turn++; M.turn < set.players ? pass() : final(); }
 function quit() {
-  if (!G) return; if (G.end) return next();
+  if (!G) return; if (G.net) return G.net.leave(); if (G.end) return next();
   const multi = set.players > 1;
   dlg.innerHTML = `<div class="in"><h2>${multi ? 'यह पहेली छोड़ दें?' : 'खेल छोड़ दें?'}</h2><p>${multi ? `${esc(who(M.turn))} का समय नहीं गिना जाएगा।` : 'यह पहेली यहीं बंद हो जाएगी।'}</p><button class="b" id="no">खेलते रहें</button><button class="b g" id="ys">${multi ? 'छोड़कर आगे बढ़ें' : 'छोड़ दें'}</button>${multi ? '<button class="b g" id="en">पूरा खेल बंद करें</button>' : ''}</div>`;
   dlg.showModal(); $('#no').onclick = () => dlg.close(); $('#ys').onclick = () => { dlg.close(); multi ? next() : start(); }; if (multi) $('#en').onclick = () => { dlg.close(); start(); };
@@ -225,3 +235,4 @@ function learn() {
   $('#bk').onclick = start;
 }
 start();
+OL.setup({ g: 'vibes', screen, home: start, play });
