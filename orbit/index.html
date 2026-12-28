@@ -862,7 +862,7 @@ body:not(.tw) .table:before{display:none}
   <div class="st-grid" id="stGrid"></div>
 </section>
 </main>
-<footer>Jaina Timeless Orbit · Online · <b>v12.40</b></footer>
+<footer>Jaina Timeless Orbit · Online · <b>v12.41</b></footer>
 
 <!-- colour choice for Wild / +4 -->
 <div id="colorPick" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose colour">
@@ -2024,6 +2024,8 @@ async function openLeaders(){let box=$('leadBox');box.classList.remove('hidden')
   catch(e){$('leadList').innerHTML='<div class="muted">Leaderboard अभी नहीं खुल सका।</div>'}}
 let COMPON={v:null,t:0};
 async function compOn(){if(COMPON.v===null||Date.now()-COMPON.t>20000){try{let v=(await ONLINE.db.ref('settings/comp').once('value')).val();COMPON.v=v!==false}catch(e){COMPON.v=true}COMPON.t=Date.now()}return COMPON.v}
+const AWAY_SECONDS=12;   // a player who closed the page: his turn waits 12 s, not 45, so the others are not held up. When he is back he has the full time again.
+function turnLimit(g){let c=g.players&&g.players[g.turn],p=ONLINE.cache&&ONLINE.cache.p;return c&&!c.bot&&p&&Object.keys(p).length&&!p[c.id]?AWAY_SECONDS:TURN_SECONDS}
 const QUICK_WAIT=120,FULL_WAIT=15;   // competition room: waits 120 s from the first player; 4 players start at once; alone after 120 s → plays with the computer
 const BOT_NAME='Computer 🤖';
 const COMP={target:0,kp:2};   // event: ONE round per room; the winner gets the points of everyone's remaining cards   // competition rules are fixed — nobody can change them
@@ -2114,7 +2116,7 @@ function oState(g,me){
     leaderboard:lb,match:g.match?{id:g.match.id||'',ev:!!g.match.ev,target:g.match.target,kp:g.match.kp,round:g.match.round,over:!!g.match.over,totals}:null,
     needs_color:!!(g.pending&&g.pending.player===me),drawn:g.drawn===me&&!!you,
     uno_open:g.uno_pending?byId(g.uno_pending):null,uno_open_me:g.uno_pending===me,
-    started_at:g.started_at||0,ended_at:g.ended_at||0,turn_at:g.turn_at||0,fx:g.fx||null,turn_left:Math.min(TURN_SECONDS,Math.max(0,Math.round(TURN_SECONDS-(sNow()-(g.turn_at||sNow()))/1000)))});
+    started_at:g.started_at||0,ended_at:g.ended_at||0,turn_at:g.turn_at||0,fx:g.fx||null,turn_left:Math.min(TURN_SECONDS,Math.max(0,Math.round(turnLimit(g)-(sNow()-(g.turn_at||sNow()))/1000)))});
 }
 /* run one change as a Firebase transaction; fn may throw a message for the player */
 async function oTx(code,fn){
@@ -2318,7 +2320,7 @@ async function onlineApi(path,data){
       g.match.round++;oStart(g,g.match.first||0);return;
     }
     if(path==='timeout'){   // any player's device may report it; only the first report counts
-      if(g.status!=='playing'||g.turn_at!==data.expect||sNow()-g.turn_at<TURN_SECONDS*1000)return;
+      if(g.status!=='playing'||g.turn_at!==data.expect||sNow()-g.turn_at<turnLimit(g)*1000)return;
       let c=g.players[g.turn],pend=g.pending;
       if(pend&&pend.player===c.id){let col=bestColorOf(c.hand);g.color=col;delete g.pending;
         if(pend.value==='+4')oPlus4(g);else oAdvance(g);
