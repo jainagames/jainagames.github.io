@@ -43,7 +43,7 @@ function choose(n) {
   return n === 24 ? [...all, BONUS] : all;
 }
 // net: an online game. The seed gives every player of the room the same cards in the same places
-let count = 1;
+let count = 1, dealt = [];
 function play(net) {
   const r = net ? rng(net.seed) : Math.random, all = [...Array(24).keys()].map(i => i + 1);
   const pairs = !net ? choose(set.level) : net.size === 24 ? [...all, BONUS] : mix(all, r).slice(0, net.size), tiles = mix(pairs.flatMap(i => [{ i, k: 'p' }, { i, k: 't' }]), r), n = count = net ? 1 : set.players;
@@ -51,7 +51,7 @@ function play(net) {
     ${net ? '<div class="strip" id="strip"></div>' : `<div class="ps" id="ps" style="--n:${n === 1 ? 2 : n}"></div>`}
     <div class="board" id="bd"><div class="grid">${tiles.map((t, x) => `<button class="t" data-x="${x}" aria-label="कार्ड ${x + 1}, बंद"><span><img src="cards/back.webp" alt=""><img src="cards/${t.k}${t.i}.webp" alt=""></span></button>`).join('')}</div></div>
     <div class="rd" id="rd" aria-live="polite"></div></div>`, 'round');
-  G = { tiles, pairs, open: [], got: new Set(), pts: Array(n).fill(0), extra: Array(n).fill(0), turn: 0, moves: 0, bad: 0, net, t0: Date.now(), wait: 0, last: [] };
+  dealt = pairs; G = { tiles, pairs, open: [], got: new Set(), pts: Array(n).fill(0), extra: Array(n).fill(0), turn: 0, moves: 0, bad: 0, net, t0: Date.now(), wait: 0, last: [] };
   $('#bk').onclick = quit;
   $('#bd').onclick = e => { const b = e.target.closest('.t'); if (b) tap(+b.dataset.x); };
   const g = G; if (!net) tick = setInterval(() => { if (G === g && !g.end) $('#tm').textContent = time(sec()); }, 500);
@@ -111,7 +111,7 @@ function pair(a, b, i) {
   box('match', `<img src="cards/p${i}.webp" alt=""><div><b>${c[0]}</b><p class="m">${solo ? (G.net ? 'अगली गलत चाल पर अंक नहीं कटेंगे।' : 'यह चाल गिनी नहीं जाएगी।') : c[1]}</p>${solo ? '' : `<p class="x">${c[2]}</p>`}</div>`);
   snd.play('right'); if (i !== BONUS) snd.say(`${c[0].replace(/\(.*?\)/, '')}। ${c[1].replace('(Algae) ', '')}`);
   score(); report();
-  if (G.got.size === G.pairs.length && G.net) G.end = Date.now();
+  if (G.got.size === G.pairs.length && G.net) { G.end = Date.now(); const n = G.net, d = document.createElement('div'); d.className = 'alld'; d.innerHTML = `<p class="num">सब जोड़ी मिल गई! ${n.marks()} अंक</p><button class="b" id="nx">रिज़ल्ट देखें</button>`; $('#bd').append(d); $('#nx').onclick = () => n.result(); }
   else if (G.got.size === G.pairs.length) { G.end = Date.now(); const g = G; G.wait = setTimeout(() => G === g && final(), 5000); $('#rd').onclick = () => G === g && final(); }
 }
 function quit() {
@@ -150,4 +150,4 @@ function learn() {
   $('#bk').onclick = start; bind();
 }
 start();
-OL.setup({ g: 'eriya', screen, home: start, play });
+OL.setup({ g: 'eriya', screen, home: start, play, bind, learn: () => `<section><h2>इस गेम के कार्ड</h2><p class="mu" style="margin-bottom:8px">चित्र दबाकर अर्थ पढ़ें।</p>${gallery(dealt.filter(i => i !== BONUS).sort((a, b) => a - b))}</section>` });

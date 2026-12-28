@@ -156,7 +156,7 @@ const OL = (() => {
     if (n === 0) { drawWait(g, live, now); if ((live.length >= MAXP || now >= m.at) && !g.busy) { g.busy = 1; begin(live.length < 2).finally(() => g.busy = 0); } return; }
     if (g.e && !g.claimed) { g.claimed = 1; D.tx(`regu/${g.e.id}/${S.uid}`, c => c && !c.room ? { ...c, room: g.id } : c === null ? null : undefined).catch(() => {}); }
     if (now < at) return countdown(g, Math.max(1, Math.ceil((at - now) / 1000)));
-    if (g.fin) return drawFinal(g);
+    if (g.fin) return g.hold ? strip(g) : drawFinal(g);
     if (R.pg?.[S.uid]?.f || now >= endOf(g)) { g.my ||= R.pg?.[S.uid] || mem.get('og-' + g.id)?.p || { u: 0, b: 0, t: m.limit * 1000, f: 0 }; return finish(g); }
     if (!g.on) startGame(g);
     const s = Math.ceil((endOf(g) - now) / 1000), el = $('#tm'); if (el) { el.textContent = clock(endOf(g) - now); el.classList.toggle('low', s <= 15); }
@@ -174,10 +174,12 @@ const OL = (() => {
     ui.play({ seed: m.seed, size: m.size, w: m.w, saved: old?.s || null,
       progress(u, b, f, s) {
         if (room !== g || g.fin) return; g.my = { u, b, t: Math.max(0, Math.min(S.now(), endOf(g)) - g.R.s.at), f: f ? 1 : 0 }; mem.set('og-' + g.id, { p: g.my, s });
-        if (f) { send(); g.wait = setTimeout(() => room === g && finish(g), 2600); } else if (Date.now() - last > 900) send(); else timer ||= setTimeout(send, 900);
+        if (f) { send(); g.hold = true; if (g.R.s.bot) g.t = table(g); finish(g); g.wait = setTimeout(() => { g.hold = false; }, 90000); }   // saved at once, but the finished board stays until the player goes on
+        else if (Date.now() - last > 900) send(); else timer ||= setTimeout(send, 900);
         strip(g);
       },
-      leave: () => ask(g.e ? 'इवेंट से बाहर जाएँ? समय चलता रहेगा।' : 'गेम छोड़ दें?', 'बाहर जाएँ', () => { leave(true); home(); }),
+      marks: () => race(m, g.my), result() { clearTimeout(g.wait); g.hold = false; frame(); },
+      leave() { if (g.hold) return this.result(); ask(g.e ? 'इवेंट से बाहर जाएँ? समय चलता रहेगा।' : 'गेम छोड़ दें?', 'बाहर जाएँ', () => { leave(true); home(); }); },
     });
     page = 'game'; send();
   }
@@ -204,7 +206,7 @@ const OL = (() => {
 
   /* ---------- after the game: my marks are final at once, the others may still be playing ---------- */
   async function finish(g) {
-    if (g.fin) return; g.fin = true; clearTimeout(g.wait); if (dlg.open) dlg.close();
+    if (g.fin) return; g.fin = true; if (dlg.open) dlg.close();
     const m = g.R.meta, p = g.my, rec = { name: me.name, d: me.mob.slice(-2), m: race(m, p), r: p.u, w: p.b, ms: p.t, at: S.now(), n: m.size }, e = m.ev ? { id: m.ev, ...events[m.ev] } : null;
     if (!g.R.pg?.[S.uid]?.f) D.set(`rooms/${g.id}/pg/${S.uid}`, p).catch(() => {});
     let note = ''; const save = async () => {
@@ -217,7 +219,7 @@ const OL = (() => {
   function drawFinal(g) {
     const m = g.R.meta, now = S.now(), t = table(g), over = now > endOf(g) + 1500 || t.every(p => p.f || p.off || p.id === S.uid || (p.id === 'bot')), x = m.ev && after({ id: m.ev });
     if (page !== 'final') {
-      show('final', `<div class="page">${top('रिज़ल्ट')}<div class="win"><p class="num" id="fh"></p><p id="fs"></p></div><div id="ft"></div><p class="mu" id="fn"></p><div class="two">${m.ev ? '' : '<button class="b" id="ag">फिर खेलें</button>'}<button class="b ${x ? '' : 'g'}" id="hm">${x ? 'अब परीक्षा दें' : 'होम'}</button></div></div>`, 'none');
+      show('final', `<div class="page">${top('रिज़ल्ट')}<div class="win"><p class="num" id="fh"></p><p id="fs"></p></div><div id="ft"></div><p class="mu" id="fn"></p><div class="two">${m.ev ? '' : '<button class="b" id="ag">फिर खेलें</button>'}<button class="b ${x ? '' : 'g'}" id="hm">${x ? 'अब परीक्षा दें' : 'होम'}</button></div>${ui.learn?.() || ''}</div>`, 'none'); ui.bind?.();
       $('#ex').onclick = $('#hm').onclick = home; if ($('#ag')) $('#ag').onclick = () => match(null, m.size); $('#hm').disabled = $('#ex').disabled = true; if ($('#ag')) $('#ag').disabled = true;
     }
     if (g.saved && $('#hm').disabled) $$('#hm,#ex,#ag').forEach(b => b.disabled = false);

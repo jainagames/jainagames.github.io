@@ -125,7 +125,7 @@ function lay() {
   const x0 = p.wide ? W - p.tw : (W - p.tw) / 2, y0 = p.wide ? (H - p.th) / 2 : H - p.th; G.tray = [x0, y0, p.tw, p.th];
   G.bay = [...Array(n).keys()].map(k => { const row = Math.floor(k / p.cols), inRow = row === p.rows - 1 ? n - row * p.cols : p.cols, cw = p.tw / p.cols; return [x0 + (p.tw - inRow * cw) / 2 + cw * (k % p.cols + .5), y0 + (row + .5) * (p.th / p.rows)]; });
 }
-addEventListener('resize', () => { if (G) { lay(); draw(); if (G.end && !G.net) panel(); } });
+addEventListener('resize', () => { if (G) { lay(); draw(); if (G.end) panel(); } });
 const at = p => G.tiles.find(t => t.at === p);
 function draw() {
   const k = G.p.R / 100;
@@ -198,14 +198,14 @@ function help() {
   tip('एक टाइल सही जगह रख दी।'); snd.play('join'); check();
 }
 function win() {
-  G.end = Date.now(); G.sel = null; if (G.net) { $('#hp').disabled = true; tip('पहेली पूरी!'); draw(); snd.play('right'); return; }
+  G.end = Date.now(); G.sel = null; if (G.net) { $('#hp').disabled = true; tip(''); draw(); snd.play('right'); return panel(); }
   G.tiles.forEach(t => t.lock = false); $('#tm').textContent = time(sec()); $('#hp').disabled = true; tip(''); draw(); snd.play('right');
   M.times[M.turn] = sec(); M.help = G.help; panel();
 }
 function panel() {
   $('.done')?.remove(); const [x, y, w, h] = G.tray, st = $('#st'), W = st.clientWidth, H = st.clientHeight, d = document.createElement('div'); d.className = 'done';
   Object.assign(d.style, G.p.wide ? { right: '4px', top: Math.max(4, H / 2 - 110) + 'px', width: Math.max(w - 8, 210) + 'px', height: Math.min(220, H - 8) + 'px' } : { left: '4px', right: '4px', top: Math.min(y, H - 128) + 'px', bottom: '4px' });
-  d.innerHTML = `<p class="num">पहेली पूरी!</p><button class="b" id="nx">${M.turn + 1 < set.players ? 'अगला खिलाड़ी' : 'रिज़ल्ट देखें'}</button>`; st.append(d); $('#nx').onclick = next; }
+  d.innerHTML = `<p class="num">पहेली पूरी!${G.net ? ` ${G.net.marks()} अंक` : ''}</p><button class="b" id="nx">${!G.net && M.turn + 1 < set.players ? 'अगला खिलाड़ी' : 'रिज़ल्ट देखें'}</button>`; st.append(d); $('#nx').onclick = G.net ? () => G.net.result() : next; }
 function next() { M.turn++; M.turn < set.players ? pass() : final(); }
 function quit() {
   if (!G) return; if (G.net) return G.net.leave(); if (G.end) return next();
@@ -235,4 +235,4 @@ function learn() {
   $('#bk').onclick = start;
 }
 start();
-OL.setup({ g: 'vibes', screen, home: start, play });
+OL.setup({ g: 'vibes', screen, home: start, play, learn: () => `<section><h2>हर लेश्या क्या बताती है</h2>${six()}</section>` });
