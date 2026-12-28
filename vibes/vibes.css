@@ -1,0 +1,46 @@
+.page{max-width:760px;margin:auto;padding:12px 14px 32px;display:grid;gap:16px}
+.top{display:flex;align-items:center;gap:10px}.top h1{flex:1;font-size:clamp(23px,7vw,34px);color:var(--red);line-height:1.1}
+.page h2{font-size:21px;color:var(--red);margin-bottom:8px}
+.seg{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.seg button{height:66px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:0 4px;font-weight:700;line-height:1.2}
+.seg small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.seg [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.seg [aria-pressed=true] small{color:#fff}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.names label{display:grid;gap:3px;font-weight:700;font-size:15px}
+.names input{height:50px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:#fff;font-size:17px;width:100%}
+.start{min-height:58px;font-size:21px;width:100%}
+.rules{background:var(--soft);border-radius:16px;padding:14px 16px;display:grid;gap:6px;margin:0;list-style-position:inside}
+/* game: fixed places, no scrolling */
+#game{height:100vh;height:100dvh;display:grid;grid-template:46px 50px minmax(0,1fr) 30px/minmax(0,1fr);gap:7px;padding:7px 8px;max-width:1240px;margin:auto;overflow:hidden}
+.bar{display:grid;grid-template-columns:46px minmax(0,1fr) 78px 46px;gap:8px;align-items:center}
+.bar h1{line-height:1.6;font-size:19px;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .num{text-align:right;font-size:21px;color:var(--red);font-variant-numeric:tabular-nums}
+.inf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.inf>div{background:var(--deep);border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:0 12px;font-weight:700;font-size:16px}
+.inf .num{font-size:22px;color:var(--red)}.inf .b{min-height:0;height:50px;font-size:16px}
+.stage{position:relative;overflow:hidden}
+.stage svg{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.tl{cursor:grab}.tl.lock{cursor:default}.tl.go{cursor:grabbing}
+.tl:focus,.sl:focus{outline:none}.tl:focus-visible .rim,.sl:focus-visible{stroke:#1b6fe0;stroke-width:8}
+.sp,.tl text{transition:transform .22s}.tl text{transform-box:fill-box;transform-origin:center;font:700 20px Mukta,sans-serif;text-anchor:middle;pointer-events:none}
+.small text{display:none}
+.sl{fill:#fff8;stroke:#a98f63;stroke-width:3;stroke-dasharray:9 7}.pick .sl{fill:#fcecc0;stroke:#b57d0c}
+.rim{fill:none;stroke:#2e3192;stroke-width:3}.sel .rim{stroke:#f0b840;stroke-width:12}.lock .rim{stroke:#7a2e2e;stroke-width:6}
+.mk{pointer-events:none}
+.tip{text-align:center;font-size:16px;line-height:30px;height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.done{position:absolute;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;background:#fff;border-radius:18px;box-shadow:0 0 0 3px #0fae57;padding:10px 14px}
+.done .num{font-size:27px;color:var(--red)}.done .b{min-width:180px}
+@media (orientation:landscape) and (max-height:560px){#game{grid-template:40px minmax(0,1fr) 24px/minmax(0,1fr) 360px;gap:5px 10px;padding:5px 8px}.bar{grid-template-columns:40px minmax(0,1fr) 78px 40px}.bar .ic,.bar .snd{width:40px;height:40px}.inf .b{height:40px}.stage,.tip{grid-column:1/-1}.tip{height:24px;line-height:24px;font-size:15px}}
+/* handing the phone to the next player */
+.pass{min-height:100vh;min-height:100dvh;display:grid;place-content:center;gap:16px;text-align:center;padding:20px}.pass .num{font-size:clamp(32px,10vw,54px);color:var(--red);overflow-wrap:anywhere}
+/* result and learning */
+.win{text-align:center;display:grid;gap:2px}.win .num{font-size:clamp(30px,9vw,44px);color:var(--red);overflow-wrap:anywhere}
+.rank{list-style:none;margin:0;padding:0;background:#fff;border-radius:16px;box-shadow:0 0 0 2px var(--line);overflow:hidden}
+.rank li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;min-height:56px;padding:4px 14px;font-size:18px;font-weight:700}.rank li+li{border-top:2px solid var(--soft)}
+.rank .num{font-size:24px;color:var(--red)}.rank .num.no{font-size:17px;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.l{border-radius:18px;padding:14px 16px;border:3px solid #2e3192;display:grid;gap:6px;align-content:start}.l h3{font-size:22px}.l .sh{font-weight:700;font-size:17px;line-height:1.45}.l ol{margin:0;padding:0;list-style-position:inside;font-size:17px;line-height:1.5}
+.tree{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:14px;align-items:center;background:#fff;border-radius:18px;padding:12px;box-shadow:0 0 0 2px var(--line)}.tree img{width:100%;border-radius:10px}.tree ol{margin:0;padding:0;list-style-position:inside;font-weight:700}
+dialog{border:0;border-radius:20px;padding:16px;width:min(420px,calc(100vw - 28px));color:var(--ink);background:#fff}dialog::backdrop{background:#2f1a17a8}
+dialog .in{display:grid;gap:12px;text-align:center}
