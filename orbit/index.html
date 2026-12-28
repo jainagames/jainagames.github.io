@@ -664,6 +664,15 @@ body:not(.tw) .table:before{display:none}
   body:not(.tw) .bottom,body:not(.tw) #reader{display:none}
 }
 @media (min-width:761px) and (min-height:521px){body:not(.tw) .table{border-radius:70px;border-width:12px}}
+/* learning page */
+#zoomBox.st .r-body{display:none}#zoomBox.st .mini-reader{border:0;padding:0;background:none}#zoomBox.st .r-head{font-size:16px;padding:6px 14px}
+#study{max-width:900px}.st-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.st-top h2{margin:0}
+.st-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}.st-tabs button{height:44px;border-radius:12px;border:2px solid var(--c);background:#fffdf7;color:var(--d);font-weight:800;font-size:15px;padding:0 2px;white-space:nowrap}
+.st-tabs .on{background:var(--d);border-color:var(--d);color:#fff}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(29%,150px),1fr));gap:10px}.st-grid button{border:0;padding:0;background:none;cursor:pointer}.st-grid img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 3px 9px #3a221040}
+@media (min-width:761px){.st-tabs{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media (max-width:760px) and (orientation:portrait){.zoom{gap:10px}.zoom .card{--h:min(46vh,400px)}#zoomBox.st .card{--h:min(64vh,138vw)}.zoom .side{padding:10px;gap:8px}.zoom .mini-reader .r-title{font-size:21px}.zoom .mini-reader .r-row .val{font-size:18px}.zoom .r-actions .btn{min-height:42px;font-size:15px}}
+@media (orientation:landscape) and (max-height:520px){.zoom{flex-wrap:nowrap;gap:12px}.zoom .card{--h:calc(100dvh - 34px)}.zoom .side{padding:10px;gap:8px;max-height:calc(100dvh - 34px)}.zoom .mini-reader{overflow:auto;min-height:0}.zoom .mini-reader .r-title{font-size:20px}.zoom .mini-reader .r-row .val{font-size:17px}}
 /* registration: three short steps, each one fits on the screen without scrolling */
 #reg{position:fixed;inset:0 0 auto 0;z-index:60;height:var(--rgh,100dvh);max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#f5eedf;overflow:hidden}
 .rg{height:100%;max-width:540px;margin:0 auto;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
@@ -729,7 +738,7 @@ body:not(.tw) .table:before{display:none}
 <meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
-<script src="../shared/splash.js?v=1" data-again="1"></script>
+<script src="../shared/splash.js?v=2" data-again="1"></script>
 <header class="brand"><a href="../index.html" style="display:inline-block;color:inherit;font-weight:700;font-size:15px;padding:8px 12px;text-underline-offset:4px">सभी Jaina Games</a><h1>TIMELESS ORBIT</h1><p>JAIN-INSPIRED CARD JOURNEY</p></header>
 <main class="wrap">
 
@@ -768,7 +777,7 @@ body:not(.tw) .table:before{display:none}
   <div class="row hidden" id="examRow"></div>
   <div id="eventCard"><div id="eventLine" class="hidden"></div>
     <div class="hidden" id="regRow"><button class="btn exam-go" onclick="regOpen()">📝 <span id="regBtnText">Event Registration</span></button></div></div>
-  <div class="row" id="homeExtra"><button class="btn light" onclick="openLeaders()">🏆 Leaderboard</button><button class="btn light" onclick="openRules()">📜 खेल के नियम</button></div>
+  <div class="row" id="homeExtra"><button class="btn light" onclick="openLeaders()">🏆 Leaderboard</button><button class="btn light" onclick="openRules()">📜 खेल के नियम</button><button class="btn light" onclick="studyOpen()">📚 कार्ड सीखें</button></div>
   <div class="row" id="installRow"><button class="btn light" onclick="installApp()">📲 App install करें (Home screen पर)</button></div>
   <div id="installHelp" class="status hidden" style="font-size:16px;text-align:left"></div>
   <div class="row hidden" id="backRow"><button class="btn light" onclick="goHome()">Back</button></div>
@@ -846,8 +855,14 @@ body:not(.tw) .table:before{display:none}
     <button class="btn light small" onclick="exitGame()">Exit</button>
   </div>
 </section>
+<!-- the syllabus: all cards, ara by ara -->
+<section id="study" class="panel hidden" aria-label="कार्ड सीखें">
+  <div class="st-top"><h2>📚 कार्ड सीखें</h2><button class="rg-x" onclick="studyClose()" aria-label="बंद करें">✕</button></div>
+  <div class="st-tabs" id="stTabs"></div>
+  <div class="st-grid" id="stGrid"></div>
+</section>
 </main>
-<footer>Jaina Timeless Orbit · Online · <b>v12.39</b></footer>
+<footer>Jaina Timeless Orbit · Online · <b>v12.40</b></footer>
 
 <!-- colour choice for Wild / +4 -->
 <div id="colorPick" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose colour">
@@ -1327,7 +1342,7 @@ function paintClock(){let el=$('turnClock');if(el){el.textContent=turnSeconds+'s
 document.addEventListener('pointerdown',()=>{unlockAudio()},{once:true});
 
 /* ---------- screens ---------- */
-function show(id){['home','passSetup','lanSetup','lobby','game','exam','reg'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+function show(id){['home','passSetup','lanSetup','lobby','game','exam','reg','study'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
   document.body.classList.toggle('in-game',id==='game');fitHeader()}
 function fitHeader(){document.documentElement.style.setProperty('--hdr',document.querySelector('.brand').offsetHeight+'px')}
 function showMode(m){mode=m;show(m==='pass'?'passSetup':'lanSetup');if(m==='pass')renderNames();
@@ -1636,11 +1651,24 @@ function cardTap(i){
   playCard(i);
 }
 function zoomTop(){let t=topCardNow();if(t)zoomCard(t)}
-function zoomCard(c){if(!c)return;FACE_FULL=true;$('zoomCard').innerHTML=cardHtml(c,false);FACE_FULL=false;let col=cardColor(c);
+function zoomCard(c){if(!c)return;FACE_FULL=true;$('zoomCard').innerHTML=cardHtml(c,false);FACE_FULL=false;let zb=$('zoomCard').firstElementChild;if(zb&&c.page)zb.style.background='#fff url('+cardSrc(c.page)+') center/100% 100%';   // the small copy is already on the phone: never an empty card first
+  let col=cardColor(c);
   $('zoomText').innerHTML=`<div class="mini-reader" style="--rc:${col==='wild'?'#b08a3c':COLOR_HEX[col]};--rcd:${COLOR_DARK[col]}">${readerHtml(c,'')}</div>`;
   let t=topicOf(c);$('zoomBtns').innerHTML=`<button class="btn light" onclick="speak(speechOf(zoomed),false)">🔊 सुनिए</button>${t?`<button class="btn light" onclick="closeZoom();openCompare(${t},${c.page})">📚 सभी आरे</button>`:''}<button class="btn" onclick="closeZoom()">बंद करें</button>`;
   zoomed=c;$('zoomBox').classList.remove('hidden');requestAnimationFrame(()=>fitFaces($('zoomCard')))}
-let zoomed=null;function closeZoom(){$('zoomBox').classList.add('hidden')}
+/* ---- learning page: the cards are the syllabus of the exam ---- */
+const ST={ara:0,list:[],i:-1};
+function studyOpen(){preloadCards();show('study');studyDraw()}
+function studyClose(){show('home');showHome()}
+function studyDraw(){
+  $('stTabs').innerHTML=colors.map((c,i)=>`<button style="--c:${COLOR_HEX[c]};--d:${COLOR_DARK[c]}" class="${ST.ara===i?'on':''}" onclick="ST.ara=${i};studyDraw()">${ARA_NAME[i]}</button>`).join('')+`<button style="--c:#b08a3c;--d:#6b4e1f" class="${ST.ara===6?'on':''}" onclick="ST.ara=6;studyDraw()">खास कार्ड</button>`;
+  ST.list=(ST.ara<6?Array.from({length:10},(_,k)=>ST.ara*10+k+1):[63,69,75,79,80]).map(p=>({page:p,face:1,c:p>=79?'wild':colors[p<=60?ST.ara:(p-61)%6],v:p<=60?'Q'+p:p<=66?'SKIP':p<=72?'REV':p<=78?'+2':p%2?'WILD':'+4',t:p<=60?(p-1)%10+1:0}));
+  $('stGrid').innerHTML=ST.list.map((c,i)=>`<button onclick="studyCard(${i})" aria-label="${esc(cardName(c))}"><img src="${cardSrc(c.page)}" width="400" height="640" alt=""></button>`).join('')}
+function studyCard(i){let n=ST.list.length;ST.i=(i+n)%n;let c=ST.list[ST.i];zoomCard(c);
+  let h=document.querySelector('#zoomText .r-head');if(h)h.innerHTML='<span>'+esc(cardInfo(c).ara)+'</span><span>'+(ST.i+1)+' / '+n+'</span>';
+  $('zoomBox').classList.toggle('st',!!topicOf(c));   // a knowledge card is read on the card itself
+  let t=topicOf(c);$('zoomBtns').innerHTML=`<button class="btn light" onclick="studyCard(${ST.i-1})" aria-label="पिछला">◀</button><button class="btn light" onclick="speak(speechOf(zoomed),false)">🔊 सुनिए</button><button class="btn light" onclick="studyCard(${ST.i+1})" aria-label="अगला">▶</button>${t?`<button class="btn light" onclick="closeZoom();openCompare(${t},${c.page})">छहों आरों में</button>`:''}<button class="btn" onclick="closeZoom()">बंद करें</button>`}
+let zoomed=null;function closeZoom(){$('zoomBox').classList.add('hidden');$('zoomBox').classList.remove('st')}
 function toggleHide(){hideBetween=!hideBetween;if(!hideBetween&&G&&G.needReveal){revealHand()}else if(G)renderGame()}
 function playSelected(){let i=myHand().findIndex(x=>x.page===selPage);if(i>=0)playCard(i)}
 function markSelected(){layoutHand();document.querySelectorAll('#hand .card').forEach(b=>{let on=Number(b.dataset.page)===selPage;b.classList.toggle('selected',on);if(on&&$('hand').classList.contains('scroll'))b.scrollIntoView({block:'nearest',inline:'nearest'})})}

@@ -26,7 +26,7 @@ const OL = (() => {
   let host = null, no = 0;
   async function panel(el) {
     host = el || host; const my = ++no, h = host; if (!h?.isConnected) return;
-    if (state !== 'ok') { h.innerHTML = state === 'wait' ? '<p class="box">ऑनलाइन जुड़ रहा है…</p>' : `<div class="box stack"><p style="font-weight:700">${state === 'rules' ? 'ऑनलाइन खेल जल्द शुरू होगा।' : 'इंटरनेट से नहीं जुड़ पाए।'}</p><p class="mu">तब तक इसी फोन पर खेलें।</p><button class="b" id="one">इसी फोन पर खेलें</button>${state === 'net' ? '<button class="b g" id="again">फिर कोशिश करें</button>' : ''}</div>`; if ($('#one')) $('#one').onclick = () => $('[data-w=one]').click(); if ($('#again')) $('#again').onclick = () => location.reload(); return; }
+    if (state !== 'ok') { if (state !== 'wait') window.splashReady?.(); h.innerHTML = state === 'wait' ? '<p class="box">ऑनलाइन जुड़ रहा है…</p>' : `<div class="box stack"><p style="font-weight:700">${state === 'rules' ? 'ऑनलाइन खेल जल्द शुरू होगा।' : 'इंटरनेट से नहीं जुड़ पाए।'}</p><p class="mu">तब तक इसी फोन पर खेलें।</p><button class="b" id="one">इसी फोन पर खेलें</button>${state === 'net' ? '<button class="b g" id="again">फिर कोशिश करें</button>' : ''}</div>`; if ($('#one')) $('#one').onclick = () => $('[data-w=one]').click(); if ($('#again')) $('#again').onclick = () => location.reload(); return; }
     const e = current(), ph = e && phase(e); let ev = '', reg = null, x = null, xreg = null;
     try {
       reg = e && ph !== 'over' ? await D.get(`regu/${e.id}/${S.uid}`) : null;
@@ -47,6 +47,7 @@ const OL = (() => {
       <button class="b start" id="quick">खेलें</button><div class="two"><button class="b g" id="mk">दोस्तों का रूम बनाएँ</button><button class="b g" id="jn">रूम कोड डालें</button></div>
 `)
       + `<div class="two"><button class="b g" id="res">रिज़ल्ट, लीडरबोर्ड</button><button class="b g" id="nam">${me ? esc(me.name) : 'नाम लिखें'}</button></div>`;
+    window.splashReady?.();
     const bind = (id, fn) => { const b = $('#' + id, h); if (b) b.onclick = fn; };
     on('[data-z]', b => { size = +b.dataset.z; $$('[data-z]', h).forEach(q => q.setAttribute('aria-pressed', q === b)); }, h);
     bind('quick', () => need(() => match(null, size))); bind('mk', () => need(() => makeRoom(size))); bind('jn', () => need(joinCode));

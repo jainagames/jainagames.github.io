@@ -1,10 +1,11 @@
 /* Opening picture with the name under it. It covers the page until the page is ready, so no "loading" screen is seen.
    <script src=".../splash.js" data-again="1"></script> as the first thing in <body>; the page calls splashReady() when it can be used.
-   First time in a visit: at least 2.5 seconds. After that only while the page loads (data-again) or not at all. */
+   First time in a visit, for every page by itself: at least 2.5 seconds. After that only while the page loads (data-again) or not at all. */
 (function () {
   var me = document.currentScript, base = me.src.replace(/splash\.js.*$/, ''), again = me.dataset.again, seen = 0, t0, ready = 0, shown = 0, done = 0;
   window.splashReady = function () { ready = 1; check(); };
-  try { seen = sessionStorage.getItem('toSplash'); sessionStorage.setItem('toSplash', '1'); } catch (e) {}
+  var key = 'toSplash:' + location.pathname.replace(/index\.html$/, '');
+  try { seen = sessionStorage.getItem(key); sessionStorage.setItem(key, '1'); } catch (e) {}
   if (/[?&]admin/.test(location.search) || window.top !== window || (seen && !again)) return;
   var css = document.createElement('style');
   css.textContent = '@font-face{font-family:SplashB;font-weight:800;font-display:block;src:url(' + base + 'fonts/baloo-2-devanagari-800-normal.woff2);unicode-range:U+0900-097F,U+200C-200D}@font-face{font-family:SplashB;font-weight:800;font-display:block;src:url(' + base + 'fonts/baloo-2-latin-800-normal.woff2);unicode-range:U+0000-00FF}' +

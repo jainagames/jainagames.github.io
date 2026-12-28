@@ -44,8 +44,10 @@ ol.rank{list-style:none;margin:0;padding:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .how{background:#faf3e6;border-radius:16px;color:var(--ink)}.how summary{cursor:pointer;font-weight:700;text-align:center;padding:13px 16px;min-height:50px;list-style:none}.how summary::-webkit-details-marker{display:none}.how summary::after{content:" ▾"}.how[open] summary::after{content:" ▴"}.how ol{margin:0;padding:0 18px 16px 38px;display:grid;gap:6px}
 </style>
+<link rel="preload" as="image" href="../shared/art/guruma.webp">
 </head>
 <body>
+<script src="../shared/splash.js?v=2" data-again="1"></script>
 <style>
 .hero{color:var(--red);padding:16px 18px 0;overflow:hidden}
 .hero .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -104,7 +106,7 @@ ol.rank{list-style:none;margin:0;padding:0}
 textarea{font:inherit;color:inherit;width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;resize:vertical}
 /* dialogs and admin */
 dialog{border:0;border-radius:22px;padding:20px;width:min(440px,calc(100vw - 28px));color:var(--ink);background:#fff}dialog::backdrop{background:#2f1a17a8}
-dialog img.tx{width:100%;clip-path:circle(47.8%);display:block}
+.gal .wt img{opacity:.45}dialog img.tx{width:100%;height:auto;aspect-ratio:1;clip-path:circle(47.8%);display:block}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid #eee0c8;vertical-align:middle}th{font-size:14px;color:var(--mute)}
 .scroll{overflow-x:auto}.code{font:800 44px "Baloo 2";color:var(--red);line-height:1}
@@ -117,6 +119,6 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;p
 <script src="deck.js?v=47"></script>
 <script src="../shared/store.js?v=1"></script>
 <script src="../shared/sound.js?v=1"></script>
-<script src="app.js?v=49"></script>
+<script src="app.js?v=50"></script>
 </body>
 </html>

@@ -35,7 +35,7 @@ function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math
 const pic = p => window.PICS?.[p] || p;                    // the preview build carries pictures in PICS
 let S, me, events = {}, room = null, tick = null, off = [], page = '';
 let unRooms = null;
-const go = (name, html) => { page = name; unRooms?.(); unRooms = null; $('#demo').hidden = !S?.demo || name === 'game'; app.innerHTML = html; soundBtn(); sfx.scene(name); scrollTo(0, 0); };
+const go = (name, html) => { page = name; unRooms?.(); unRooms = null; $('#demo').hidden = !S?.demo || name === 'game'; app.innerHTML = html; soundBtn(); sfx.scene(name); scrollTo(0, 0); if (name === 'home') window.splashReady?.(); };
 const soundBtn = () => { const t = $('.gt', app) || $('.hero .top', app) || $('.hero .in', app); if (t && sfx.button) t.insertBefore(sfx.button(), t.matches('.top,.gt') ? t.lastElementChild : null); };
 const on = (sel, fn, r) => $$(sel, r).forEach(b => b.onclick = () => fn(b));
 const openDlg = html => { dlg.innerHTML = html; dlg.showModal(); on('[data-x]', () => dlg.close(), dlg); };
@@ -751,7 +751,13 @@ const OLD_RULES = 'प्रश्न परीक्षा के लिए Fir
 
 /* ---------- learn ---------- */
 const gallery = l => `<div class="gal">${l.map(i => `<button data-l="${i}"><img loading="lazy" src="${pic(`sym/${i}.webp`)}" alt="">${NAMES[i - 1]}</button>`).join('')}</div>`;
-const bindGal = () => on('[data-l]', b => { const i = +b.dataset.l; sfx.say?.(NAMES[i - 1]); openDlg(`<div class="stack">${BAD_TEXT.includes(i) ? `<img src="${pic(`sym/${i}.webp`)}" alt="" style="width:60%;margin:auto"><h2 style="text-align:center">${NAMES[i - 1]}</h2><p class="mu" style="text-align:center">इस कार्ड का सही विवरण अभी आना बाकी है।</p>` : `<img class="tx" src="${pic(`text/${i}.webp`)}" alt="${NAMES[i - 1]} का विवरण">`}<button class="b" data-x>बंद करें</button></div>`); });
+const meaning = i => { const im = new Image(); im.src = pic(`text/${i}.webp`); return Promise.race([im.decode().catch(() => {}), new Promise(k => setTimeout(k, 4000))]); };
+// the window opens only when its picture has arrived, so the button never comes first
+const bindGal = () => $$('[data-l]').forEach(b => {
+  const i = +b.dataset.l; b.onpointerdown = () => { meaning(i); };
+  b.onclick = async () => { if (b.classList.contains('wt')) return; b.classList.add('wt'); await meaning(i); b.classList.remove('wt'); if (!b.isConnected || dlg.open) return;
+    sfx.say?.(NAMES[i - 1]); openDlg(`<div class="stack"><img class="tx" width="900" height="900" src="${pic(`text/${i}.webp`)}" alt="${NAMES[i - 1]} का विवरण"><button class="b" data-x>बंद करें</button></div>`); };
+});
 function learn() {
   go('learn', `<header class="hero"><div class="in top"><h1 style="font-size:32px">57 चित्र सीखें</h1><button class="link" id="hm">होम</button></div></header><section class="sheet" style="margin-top:16px"><div class="in stack"><p class="mu">चित्र दबाकर उसका अर्थ पढ़ें।</p>${gallery(NAMES.map((_, i) => i + 1))}</div></section>`);
   $('#hm').onclick = home; bindGal();
@@ -936,7 +942,7 @@ async function adOpen(el) {
 /* ---------- start ---------- */
 (async () => {
   waiting('Jaina Dobble खुल रहा है…');
-  const retry = t => { waiting(t); $('.hero', app).insertAdjacentHTML('beforeend', '<button class="b" id="again">फिर कोशिश करें</button>'); $('.hero', app).style.alignContent = 'center'; $('.hero', app).style.gap = '18px'; $('#again').onclick = () => location.reload(); };
+  const retry = t => { waiting(t); window.splashReady?.(); $('.hero', app).insertAdjacentHTML('beforeend', '<button class="b" id="again">फिर कोशिश करें</button>'); $('.hero', app).style.alignContent = 'center'; $('.hero', app).style.gap = '18px'; $('#again').onclick = () => location.reload(); };
   const slow = setTimeout(() => retry('इंटरनेट धीमा है। थोड़ा रुकें…'), 10000);   // still opens by itself when the answer comes
   try { S = window.store = await openStore(); } catch (x) { console.warn(x); clearTimeout(slow); return retry('कनेक्शन नहीं हुआ। इंटरनेट जाँचें।'); }
   me = mem.get('jd-me');
