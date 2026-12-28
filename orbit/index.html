@@ -143,8 +143,8 @@ body.in-game .brand{padding:6px 12px 2px}body.in-game .brand h1{font-size:clamp(
 #hand::after{order:99;right:-8px;margin-left:-30px;background:linear-gradient(270deg,#f3eadb 35%,#f3eadb00)}
 #hand.more-l::before{content:'‹';opacity:1}#hand.more-r::after{content:'›';opacity:1}
 #hand .card{--h:var(--hand-h);cursor:pointer}
-#hand .card.playable{box-shadow:0 0 0 3px #e7b84a,0 8px 16px #0b1f1650}
-#hand .card.blocked{filter:saturate(.5) brightness(.9);cursor:not-allowed}
+#hand .card.playable{box-shadow:0 0 0 4px #ffd23f,0 0 0 6px #7a4b0e,0 8px 16px #0b1f1650;transform:translateY(-6px)}
+#hand .card.blocked{cursor:not-allowed}   /* the colour is the ara: it must never look different */
 @media (hover:hover){#hand .card:hover{transform:translateY(-14px);z-index:20}}
 #hand .card:focus-visible{transform:translateY(-14px);z-index:20}
 #hand .card.blocked:hover{transform:translateY(-4px)}
@@ -824,7 +824,7 @@ label:has(>#rosOn){display:flex;align-items:center;gap:10px;margin:8px 0}#rosOn{
   </div>
 </section>
 </main>
-<footer>Jaina Timeless Orbit · Online · <b>v12.35</b></footer>
+<footer>Jaina Timeless Orbit · Online · <b>v12.36</b></footer>
 
 <!-- colour choice for Wild / +4 -->
 <div id="colorPick" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose colour">
@@ -1335,7 +1335,7 @@ function makeDeck(){let d=[];for(let page=1;page<=60;page++){let c=colors[Math.f
   for(let page=61;page<=84;page++){let v=page<=66?'SKIP':page<=72?'REV':page<=78?'+2':page%2===1?'WILD':'+4';let c=page>=79?'wild':colors[(page-61)%6];d.push({c,v,t:0,face:`cards/card-${String(page).padStart(2,'0')}.jpg`,page})}return shuffle(d)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function drawOne(){if(!G.deck.length&&G.discard.length>1){let keep=G.discard.pop();G.deck=shuffle(G.discard);G.discard=[keep]}return G.deck.length?G.deck.shift():null}
-function initGame(names,first=0,match=null){
+function initGame(names,first=0,match=null){araWatch.c=null;
   loadLocalStats();closeOverlays();
   let deck=makeDeck(),players=names.map((name,i)=>({id:'p'+i,name,hand:[]}));
   players.forEach(p=>p.hand=deck.splice(0,5)); // official rule: 5 cards each
@@ -1391,7 +1391,11 @@ function placeSeats(list){ // list: [{rel,html}]
   list.forEach(x=>{let s=seatClass(x.rel,n);if(s==='left')left=x.html;else if(s==='right')right=x.html;else top.push(x.html)});
   $('seatTop').innerHTML=top.join('');$('seatLeft').innerHTML=left;$('seatRight').innerHTML=right;
 }
-function paintTable(top,color,deckCount,canDraw){
+/* the ara (colour in play) has changed — by a card of the same topic, आरा बदलो or +4 */
+function araNotice(color){let i=colors.indexOf(color);if(i<0)return;let el=$('notice');notice('🎨 आरा बदला — अब '+ARA_NAME[i]);el.style.cssText='background:'+COLOR_DARK[color]+'!important;color:#fff!important;border-color:#fff;font-weight:800'}
+function araWatch(color){if(colors.indexOf(color)<0)return;let was=araWatch.c;araWatch.c=color;if(!was||was===color)return;
+  clearTimeout(araWatch.t);araWatch.t=setTimeout(()=>{let w=Date.now()-(notice._imp||0)<600?1900:0;clearTimeout(araWatch.t);araWatch.t=setTimeout(()=>{if(araWatch.c===color&&!$('game').classList.contains('hidden'))araNotice(color)},w)},30)}
+function paintTable(top,color,deckCount,canDraw){araWatch(color);
   let tk=top?top.page:'';if($('topCard')._p!==tk){$('topCard').innerHTML=top?cardHtml(top,false):'';$('topCard')._p=tk;fitFaces($('topCard'))}
   $('topName').textContent=top?cardName(top):'';
   $('drawCount').textContent=deckCount+' cards';
@@ -1703,9 +1707,10 @@ function catchUno(){
 }
 /* who played which card is seen on the table itself; only what a player must know is written */
 function setNotice(t){let el=$('notice');if(el._msg===t)return;el._msg=t;t=t||'';
+  if(/यह कार्ड मैच करता है/.test(el.textContent))el.classList.add('old');   // that hint is over as soon as something else happens
   if(/मैच करता है/.test(t)){if(!lan||S&&S.you&&S.current_id===S.you.id)notice('यह कार्ड मैच करता है — चलिए या Pass दबाइए')}
-  else if(/पेनल्टी|जय जिनेन्द्र|समय खत्म|जीत|खेल खत्म|match नहीं/.test(t))notice(t)}
-function notice(t){let el=$('notice');if(el.textContent!==t||el.classList.contains('old')){el.textContent=t;el.classList.remove('old');clearTimeout(notice._t);notice._t=setTimeout(()=>el.classList.add('old'),3500)}}
+  else if(/पेनल्टी|जय जिनेन्द्र|समय खत्म|जीत|खेल खत्म|match नहीं/.test(t)){notice._imp=Date.now();notice(t)}}
+function notice(t){let el=$('notice');el.style.cssText='';if(el.textContent!==t||el.classList.contains('old')){el.textContent=t;el.classList.remove('old');clearTimeout(notice._t);notice._t=setTimeout(()=>el.classList.add('old'),3500)}}
 function newGame(){if(lan){if(net==='online'){leaveRoom().then(()=>showMode('online'));return}location.reload();return}if(!G)return;let m=G.match,names=G.players.map(p=>p.name);initGame(names,G.first||0,{target:m.target,kp:m.kp,totals:Object.fromEntries(names.map(n=>[n,0])),round:1,over:false})}
 async function rematch(){try{let r=await api('rematch',{code:room,player_id:pid});$('scorePanel').classList.add('hidden');renderLanGame._u=null;lastLanTurn=null;lastLanTopPage=null;lastLanDirection=null;
   if(net==='online')await oLock(room,pid);show('lobby');$('roomLabel').textContent=roomText(r.state);renderLobby(r.state);$('startBtn').classList.toggle('hidden',!r.is_host||!!(net==='online'&&r.state.quick&&r.state.comp!==false))}catch(e){lanError(e)}}
@@ -1760,7 +1765,7 @@ async function quickJoin(){try{let name=$('playerName').value.trim(),mobile=$('p
   if(net==='online'&&ONLINE.elig===false){let m='⏰ आप join समय के बाद आए — खेल सकते हैं, पर इनाम के लिए eligible नहीं।';setTimeout(()=>{try{notice(m)}catch(e){}},1800);setTimeout(()=>{try{notice(m)}catch(e){}},6000)}
   if(r.state.status==='lobby')showLobby(r.state,r.state.host_id===pid);startPoll()}catch(e){$('lanMessage').textContent=e.message}}
 async function joinRoom(){try{let name=$('playerName').value.trim(),mobile=$('playerMobile').value.trim(),code=$('roomCode').value.trim().toUpperCase();if(!name||!code)throw Error('Enter your name and room code');if(!/^\d{10}$/.test(mobile))throw Error('Enter a valid 10-digit mobile number');let r=await api('join',{name,mobile,code});room=r.code||code;pid=r.player_id;lastLobbyQuick=!!r.quick;lan=true;G=null;if(r.state.status==='lobby')showLobby(r.state,false);startPoll()}catch(e){$('lanMessage').textContent=e.message}}
-function showLobby(s,host){show('lobby');
+function showLobby(s,host){araWatch.c=null;show('lobby');
   try{localStorage.setItem('toName',$('playerName').value.trim());localStorage.setItem('toMobile',$('playerMobile').value.trim())}catch(e){}$('roomLabel').textContent=roomText(s);$('startBtn').classList.toggle('hidden',!host);renderLobby(s)}
 function renderLobby(s){$('lobbyCount').textContent=s.players.length+'/4 players';
   if(net==='online'){S=Object.assign({},s,{you:s.players.find(p=>p.id===pid)||{}});if(s.quick&&s.players.length===1)oMergeCheck()}
