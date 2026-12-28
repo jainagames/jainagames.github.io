@@ -88,6 +88,7 @@ body.in-game .brand{padding:6px 12px 2px}body.in-game .brand h1{font-size:clamp(
 /* home screen: the message box keeps one fixed size (3 lines), so the buttons below never jump */
 #lanMessage{box-sizing:border-box;height:calc(3 * 1.45em + 22px);line-height:1.45;display:flex;align-items:center;overflow:hidden}
 #lanMessage>*{margin:0}
+#lanMessage:empty,#lanHelp:empty{display:none}   /* the start page stays clean: text only when there is something to tell */
 /* the message strip floats over the bottom of the table, so the cards sit in the middle with equal space above and below */
 .table>.table-info{position:absolute;left:4%;right:4%;bottom:clamp(3px,1vw,10px);z-index:6;pointer-events:none}
 .table>.table-info>*{pointer-events:auto}
@@ -638,7 +639,7 @@ label:has(>#rosOn){display:flex;align-items:center;gap:10px;margin:8px 0}#rosOn{
 #eventCard{border:2px solid #d98a2b;background:#fff5d7;border-radius:18px;padding:14px;margin:14px 0;display:grid;gap:12px}
 #eventCard:not(:has(>div:not(.hidden))){display:none}
 #eventLine{font-size:16px;line-height:1.5;text-align:center}#eventLine .ev-t{display:block;font-size:21px;font-weight:800;color:#8a3f0c}
-#regRow .btn{width:100%;font-size:18px;min-height:56px;line-height:1.25}.ev-free{text-align:center;font-size:14.5px;color:#6b5a48;margin-top:12px}
+#regRow .btn{width:100%;font-size:clamp(15px,4.6vw,18px);min-height:56px;padding:10px 8px;white-space:nowrap}
 /* registration: three short steps, each one fits on the screen without scrolling */
 #reg{position:fixed;inset:0 0 auto 0;z-index:60;height:var(--rgh,100dvh);max-width:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#f5eedf;overflow:hidden}
 .rg{height:100%;max-width:540px;margin:0 auto;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
@@ -736,14 +737,13 @@ label:has(>#rosOn){display:flex;align-items:center;gap:10px;margin:8px 0}#rosOn{
   <h2 id="lanTitle">Join a local Wi-Fi room</h2>
   <div class="row"><input id="playerMobile" type="tel" inputmode="numeric" placeholder="📱 10 अंक का मोबाइल नंबर" maxlength="10" oninput="rosterLookup()"><input id="playerName" placeholder="आपका नाम" maxlength="22"></div>
   <div class="row" id="codeRow"><input id="roomCode" placeholder="Room code (for joining)" maxlength="6" style="text-transform:uppercase"></div>
-  <div class="row hidden" id="quickRow"><button class="btn" style="min-height:58px;font-size:18px" onclick="quickJoin()">▶ खेलें — अपने आप किसी room में जुड़ें</button></div>
+  <div class="row hidden" id="quickRow"><button class="btn" style="min-height:58px;font-size:18px" onclick="quickJoin()">▶ खेलें</button></div>
   <div class="row" id="privRow"><button class="btn" id="createBtn" onclick="createRoom()">Create room</button><button class="btn light" id="joinBtn" onclick="joinRoom()">Join room</button></div>
   <div id="lanMessage" class="status">Start the host on the Windows computer first. All devices must use the same Wi-Fi/hotspot.</div>
   <div class="muted" id="lanHelp">On the host computer open <b>http://localhost:8765</b>. On phones open <b>http://HOST-IP:8765</b> (shown in the black host window).</div>
   <div class="row hidden" id="examRow"></div>
   <div id="eventCard"><div id="eventLine" class="hidden"></div>
-    <div class="hidden" id="regRow"><button class="btn exam-go" onclick="regOpen()">📝 <span id="regBtnText">Event Registration</span></button>
-      <div class="ev-free">रोज़ का game मुफ़्त है।<br>Registration सिर्फ़ Event के लिए है।</div></div></div>
+    <div class="hidden" id="regRow"><button class="btn exam-go" onclick="regOpen()">📝 <span id="regBtnText">Event Registration</span></button></div></div>
   <div class="row" id="homeExtra"><button class="btn light" onclick="openLeaders()">🏆 Leaderboard</button><button class="btn light" onclick="openRules()">📜 खेल के नियम</button></div>
   <div class="row" id="installRow"><button class="btn light" onclick="installApp()">📲 App install करें (Home screen पर)</button></div>
   <div id="installHelp" class="status hidden" style="font-size:16px;text-align:left"></div>
@@ -824,7 +824,7 @@ label:has(>#rosOn){display:flex;align-items:center;gap:10px;margin:8px 0}#rosOn{
   </div>
 </section>
 </main>
-<footer>Jaina Timeless Orbit · Online · <b>v12.36</b></footer>
+<footer>Jaina Timeless Orbit · Online · <b>v12.37</b></footer>
 
 <!-- colour choice for Wild / +4 -->
 <div id="colorPick" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose colour">
@@ -934,6 +934,7 @@ label:has(>#rosOn){display:flex;align-items:center;gap:10px;margin:8px 0}#rosOn{
 <li><b>बात</b> = कार्ड का विषय (नाम, आहार की मात्रा, निवास स्थान …)। एक ही बात दूसरे आरे में भी खेल सकते हैं।</li>
 <li><b>“जय जिनेन्द्र” बटन:</b> सबसे सुरक्षित — अपनी बारी में <b>2 कार्ड</b> हों और एक मैच करता हो, तो <b>पहले जय जिनेन्द्र दबाइए, फिर कार्ड चलिए</b>। (कोई कार्ड मैच न करे तो पहले कार्ड उठाइए।) भूल गए तो एक कार्ड बचते ही तुरंत दबाइए — उससे पहले कोई भी खिलाड़ी <b>“🚨 नहीं बोला!”</b> दबा दे तो आपको १ कार्ड पेनल्टी। अगला खिलाड़ी चाल चल दे तो फिर पकड़ नहीं सकते।</li>
 <li>कार्ड उठाने के बाद वह MATCH करे तो खेलिए, नहीं तो <b>Pass</b> दबाइए।</li>
+<li><b>Game बीच में बंद हो जाए:</b> वही मोबाइल नंबर डालकर फिर “▶ खेलें” दबाइए — आप अपने ही room में वापस आ जाएँगे।</li>
 <li><b>हर बारी के लिए 45 सेकंड।</b> समय खत्म होने पर 1 कार्ड अपने आप उठ जाएगा और बारी आगे चली जाएगी।</li>
 <li>📖 पढ़िए पैनल में कार्ड बड़े अक्षरों में दिखता है · 🔊 सुनिए · 📚 सभी आरे।</li>
 <li><b>Room में जुड़ना (Event):</b> पहला खिलाड़ी आते ही <b>120 सेकंड</b> तक दूसरों का इंतज़ार। 4 खिलाड़ी आ जाएँ, या 120 सेकंड पूरे हों, तो सबको अपनी जगह दिखती है और <b>15 सेकंड</b> बाद खेल शुरू। कोई नहीं आया तो <b>🤖 Computer</b> आपके साथ खेलता है।</li>
@@ -1300,8 +1301,8 @@ function showMode(m){mode=m;show(m==='pass'?'passSetup':'lanSetup');if(m==='pass
     $('createBtn').textContent=on?'🔒 Private room banaiye':'Create room';$('joinBtn').textContent=on?'Code se judiye':'Join room';
     $('createBtn').classList.toggle('light',on);
     $('roomCode').placeholder=on?'Private room code (sirf code se judne ke liye)':'Room code (for joining)';
-    $('lanMessage').textContent=on?'अपना मोबाइल नंबर लिखिए और "▶ खेलें" दबाइए — आप अपने आप किसी room में जुड़ जाएँगे (हर room में 4 खिलाड़ी)।':'Start the host on the Windows computer first. All devices must use the same Wi-Fi/hotspot.';
-    $('lanHelp').innerHTML=on?'Game बीच में बंद हो जाए तो वही मोबाइल नंबर डालकर फिर "▶ खेलें" दबाइए — आप अपने ही room में वापस आ जाएँगे।':'On the host computer open <b>http://localhost:8765</b>. On phones open <b>http://HOST-IP:8765</b> (shown in the black host window).';
+    $('lanMessage').textContent=on?'':'Start the host on the Windows computer first. All devices must use the same Wi-Fi/hotspot.';
+    $('lanHelp').innerHTML=on?'':'On the host computer open <b>http://localhost:8765</b>. On phones open <b>http://HOST-IP:8765</b> (shown in the black host window).';
     if(on&&!fbAvailable())setTimeout(()=>{if(!fbAvailable())$('lanMessage').textContent='Online mode abhi set nahi hai: firebase-config.js mein apna Firebase config daaliye (ONLINE-SETUP.txt dekhiye).'},1500);
     try{let n=localStorage.getItem('toName'),mb=localStorage.getItem('toMobile');if(n&&!$('playerName').value)$('playerName').value=n;if(mb&&!$('playerMobile').value)$('playerMobile').value=mb}catch(e){}}}
 function goHome(){stopPoll();closeOverlays();showHome()}   // the admin decides which ways of playing are offered
@@ -2483,7 +2484,7 @@ const REG={cfg:null};const REGA={list:[],cfg:null};
 async function regCfg(){try{await fbInit();return (await ONLINE.db.ref('settings/reg').once('value')).val()}catch(e){return null}}
 async function regOffer(){let r=$('regRow');if(!r)return;let c=await regCfg(),ev=await getEvent();REG.cfg=c;
   r.classList.toggle('hidden',!(c&&c.open&&c.upi)||!!(ev&&sNow()>ev.end));   // the fee is for the event only: no button once it is over
-  $('regBtnText').textContent='Event Registration — ₹'+(c&&c.amount||20)}
+  $('regBtnText').textContent='Event Registration ₹'+(c&&c.amount||20)}
 // the owner's own GPay QR picture. It is used only while the admin's UPI ID is this one; any other ID gets a QR made from it
 const REG_QR={upi:'kajalsjain18@oksbi',img:'upi-qr.png?v=1'};
 function regOwnQr(c){return (c.upi||'').trim().toLowerCase()===REG_QR.upi}
