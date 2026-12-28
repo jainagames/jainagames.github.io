@@ -534,7 +534,7 @@ body.tw .bottom .log{background:#fff8e8cc}
 @media (orientation:landscape) and (max-height:520px){
   body.in-game .brand,body.in-game footer{display:none}
   body.in-game .wrap{padding:4px 8px}
-  :root{--pile-h:min(37vh,150px);--hand-h:min(calc(100dvh - 128px),250px)}
+  :root,body.tw{--pile-h:min(34vh,150px);--hand-h:min(calc(100dvh - 170px),200px)}
   #game{height:calc(100vh - 8px);height:calc(100dvh - 8px);min-height:0;display:grid;gap:4px 10px;
     grid-template-columns:minmax(0,47fr) minmax(0,53fr);grid-template-rows:auto auto minmax(0,1fr) auto;
     grid-template-areas:"top top" "arena bar" "arena hand" "arena foot"}
@@ -543,8 +543,7 @@ body.tw .bottom .log{background:#fff8e8cc}
   .handbar{grid-area:bar}
   .handzone{grid-area:hand;display:block;min-height:0}
   #reader{display:none!important}
-  .bottom{grid-area:foot}
-  .bottom .log{display:none}
+  #game .bottom{display:none}   /* Exit is in the ⚙ popup */
   .bottom .btn{min-height:28px;padding:2px 12px;font-size:12px}
   /* slim top strip */
   .topbar .info{flex:1;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:6px;background:#fffdf6;
@@ -817,7 +816,7 @@ label:has(>#rosOn){display:flex;align-items:center;gap:10px;margin:8px 0}#rosOn{
   </div>
 </section>
 </main>
-<footer>Jaina Timeless Orbit · Online · <b>v12.29</b></footer>
+<footer>Jaina Timeless Orbit · Online · <b>v12.30</b></footer>
 
 <!-- colour choice for Wild / +4 -->
 <div id="colorPick" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose colour">
