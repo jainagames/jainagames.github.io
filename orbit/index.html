@@ -687,7 +687,7 @@ body:not(.tw) .table:before{display:none}
 .rg-card.mid{align-content:center;justify-items:center;text-align:center}
 .rg-l{display:grid;gap:4px;font-size:15px;font-weight:700;color:#4b3927;line-height:1.3}
 .rg-l input{box-sizing:border-box;width:100%;height:50px;margin:0;font-family:inherit;font-size:18px;font-weight:400;line-height:1.2;padding:0 12px;border-radius:12px;border:1.5px solid #cdb98f;background:#fffdf7;color:#2c2118}
-.rg-two{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px}
+.rg-dob{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr) minmax(0,5fr);gap:8px}.rg-dob select{box-sizing:border-box;width:100%;height:50px;margin:0;font:400 17px/1.2 inherit;font-family:inherit;padding:0 6px 0 10px;border-radius:12px;border:1.5px solid #cdb98f;background:#fffdf7;color:#2c2118}
 .rg-ft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}.rg-ft.one{grid-template-columns:minmax(0,1fr)}
 .rg-ft .btn{margin:0;width:100%;min-height:52px;padding:6px 8px;font-size:17px;line-height:1.2}
 .rg-msg{min-height:22px;font-size:15px;font-weight:700;color:#a3261b;line-height:1.4}.rg-msg:empty{display:none}
@@ -697,7 +697,7 @@ body:not(.tw) .table:before{display:none}
 .rg-pay{color:#1f5a43;font-weight:700;font-size:16px;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 16px;border:1.5px solid #1f5a43;border-radius:12px;text-decoration:none;background:#fff}
 @media (min-width:600px) and (min-height:640px){#reg{display:grid;place-items:center}.rg{width:540px;height:min(100%,690px)}}
 @media (orientation:landscape) and (max-height:480px){.rg{max-width:820px;gap:6px;padding:6px 12px}.rg-bar span{height:28px;font-size:14px}.rg-top small{display:none}.rg-x{height:38px}.rg-card{padding:10px}.rg-ft .btn{min-height:42px}
-.rg-info{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-sum{display:none}.rg-l input{height:44px}.rg-card.mid{grid-template-columns:auto auto;column-gap:22px;justify-content:center}.rg-card .qrbox{width:min(170px,calc(var(--rgh,100dvh) - 160px));min-width:120px;grid-row:1/4}}
+.rg-info{grid-template-columns:repeat(2,minmax(0,1fr))}.rg-sum{display:none}.rg-l input,.rg-dob select{height:44px}.rg-card.mid{grid-template-columns:auto auto;column-gap:22px;justify-content:center}.rg-card .qrbox{width:min(170px,calc(var(--rgh,100dvh) - 160px));min-width:120px;grid-row:1/4}}
 .rg-st{padding:12px;border-radius:12px;font-size:17px;font-weight:700;line-height:1.45}
 .rg-st.ok{background:#e6f4ec;border:1.5px solid #5aa07b;color:#1f5a43}.rg-st.wait{background:#fff6dd;border:1.5px solid #e8c766;color:#6b4e00}.rg-st.no{background:#fdf2f0;border:1.5px solid #d08a80;color:#8a2a1f}
 /* ---- परीक्षा (exam) ---- */
@@ -724,7 +724,6 @@ body:not(.tw) .table:before{display:none}
 .ex-rv.ok{border-color:#5aa07b;background:#f0f9f3}.ex-rv.no{border-color:#d08a80;background:#fdf2f0}
 .ex-rv .q{font-weight:800}.ex-rv .a{margin-top:4px}
 .btn.exam-go{background:linear-gradient(180deg,#d97b1f,#b85d0c);border-color:#a3520b;color:#fff;min-height:54px;font-size:18px}
-.rg-two{grid-template-columns:minmax(132px,2fr) 3fr!important;align-items:end}.rg-two .rg-l{white-space:nowrap;min-width:0}.rg-two input{width:100%;min-width:0}
 </style>
 <link rel="preload" as="image" href="../shared/art/guruma.webp">
 <!-- Online mode (internet): Firebase. Loaded with defer, so the offline modes work without internet. -->
@@ -866,7 +865,7 @@ body:not(.tw) .table:before{display:none}
   <div class="st-grid" id="stGrid"></div>
 </section>
 </main>
-<footer>Jaina Timeless Orbit · Online · <b>v12.47</b></footer>
+<footer>Jaina Timeless Orbit · Online · <b>v12.48</b></footer>
 
 <!-- colour choice for Wild / +4 -->
 <div id="colorPick" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose colour">
@@ -2568,7 +2567,7 @@ function regOwnQr(c){return (c.upi||'').trim().toLowerCase()===REG_QR.upi}
 function regUpiLink(c,mobile){return 'upi://pay?pa='+encodeURIComponent(c.upi).replace('%40','@')+'&pn='+encodeURIComponent(c.payee||'Timeless Orbit')+'&am='+Number(c.amount||20).toFixed(2)+'&cu=INR'+(mobile?'&tn='+encodeURIComponent('TO Reg '+mobile):'')}
 function regQr(text){try{let q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return '<div class="muted">QR नहीं बन सका</div>'}}
 /* What was typed stays on the phone until it is sent: many phones close the page while the UPI app is open. */
-const RGF={step:1,m:'',n:'',a:'',c:'',u:'',st:''};
+const RGF={step:1,m:'',n:'',a:'',b:'',c:'',u:'',st:''};   // b: date of birth 2015-03-12 · a: full years on the day of the event
 function regKeep(){try{localStorage.setItem('toReg',JSON.stringify({...RGF,st:'',at:Date.now()}))}catch(e){}}
 function regFit(){let v=window.visualViewport;$('reg').style.setProperty('--rgh',(v?v.height:window.innerHeight)+'px');if(v)$('reg').style.transform=v.offsetTop?`translateY(${v.offsetTop}px)`:''}
 if(window.visualViewport){visualViewport.addEventListener('resize',regFit);visualViewport.addEventListener('scroll',regFit)}else addEventListener('resize',regFit);
@@ -2578,16 +2577,17 @@ const regNote=(cls,t)=>{$('regBody').innerHTML=regTop()+`<span></span><div class
 async function regOpen(){show('reg');regFit();regNote('wait','⏳ खुल रहा है…');
   let c=await regCfg();REG.cfg=c;try{await getEvent()}catch(e){}
   if(!c||!c.open||!c.upi)return regNote('wait','अभी Registration बंद है।');
-  try{let o=JSON.parse(localStorage.getItem('toReg'));if(o&&Date.now()-o.at<864e5)Object.assign(RGF,o)}catch(e){}
+  try{let o=JSON.parse(localStorage.getItem('toReg'));if(o&&Date.now()-o.at<864e5)Object.assign(RGF,o)}catch(e){}if(!RGF.b)RGF.step=1;try{REG.ev=await getEvent()}catch(e){}
   if(!RGF.m)RGF.m=($('playerMobile')&&$('playerMobile').value||'').replace(/\D/g,'').slice(-10);
   regDraw();if(RGF.m.length===10)regMob()}
 function regDraw(){let c=REG.cfg,k=RGF.step,amt=esc(c.amount||20),own=regOwnQr(c),link=regUpiLink(c,RGF.m);
-  let bar=['जानकारी','फ़ीस','UTR'].map((t,i)=>`<span class="${i+1===k?'on':i+1<k?'ok':''}">${i+1<k?'✓':i+1+'.'} ${t}</span>`).join('');
+  let bar=['जानकारी','फ़ीस','जमा करें'].map((t,i)=>`<span class="${i+1===k?'on':i+1<k?'ok':''}">${i+1<k?'✓':i+1+'.'} ${t}</span>`).join('');
   let body=k===1?`<div class="rg-card rg-info">
       <label class="rg-l">मोबाइल नंबर (10 अंक)<input id="rgM" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" value="${esc(RGF.m)}" oninput="regMob()"></label>
       <div id="rgStatus" style="display:none"></div>
       <label class="rg-l rg-more">पूरा नाम<input id="rgN" maxlength="40" autocomplete="name" value="${esc(RGF.n)}"></label>
-      <div class="rg-two rg-more"><label class="rg-l">उम्र (${REG_AGE[0]}–${REG_AGE[1]} साल)<input id="rgA" inputmode="numeric" maxlength="2" value="${esc(RGF.a)}"></label><label class="rg-l">शहर / गाँव<input id="rgC" maxlength="40" value="${esc(RGF.c)}"></label></div>
+      <div class="rg-l rg-more">जन्म तारीख (${REG_AGE[0]}–${REG_AGE[1]} साल)<div class="rg-dob">${regDob()}</div></div>
+      <label class="rg-l rg-more">शहर / गाँव<input id="rgC" maxlength="40" value="${esc(RGF.c)}"></label>
       <div class="rg-msg" id="rgMsg"></div></div>
     <div class="rg-ft one"><button class="btn" id="rgNext" onclick="regGo(2)">आगे: फ़ीस ₹${amt}</button></div>`
   :k===2?`<div class="rg-card mid"><div class="qrbox" id="rgQr">${own?`<img src="${REG_QR.img}" alt="UPI QR: ${esc(c.upi)}">`:regQr(link)}</div>
@@ -2596,17 +2596,25 @@ function regDraw(){let c=REG.cfg,k=RGF.step,amt=esc(c.amount||20),own=regOwnQr(c
       <a class="rg-pay" id="rgApp" href="${esc(link)}">इसी फ़ोन के UPI App से Pay करें</a></div>
     <div class="rg-ft"><button class="btn light" onclick="regGo(1)">पीछे</button><button class="btn" onclick="regGo(3)">Pay कर दिया, आगे</button></div>`
   :`<div class="rg-card">
-      <label class="rg-l">UTR / Transaction ID (12 अंक)<input id="rgU" type="tel" inputmode="numeric" maxlength="12" placeholder="435612789012" value="${esc(RGF.u)}" oninput="this.value=this.value.replace(/\D/g,'');RGF.u=this.value;regKeep()"></label>
-      <div style="font-size:16px;line-height:1.5">यह नंबर UPI app में payment खोलने पर दिखता है। GPay में “UPI transaction ID”, PhonePe और Paytm में “UTR” या “UPI Ref. No.”</div>
-      <div class="rg-st wait rg-sum" style="font-size:15px">${esc(RGF.n)}, ${esc(RGF.a)} साल, ${esc(RGF.c)}<br>मोबाइल: ${esc(RGF.m)}</div>
+      <label class="rg-l">UTR नंबर (पता हो तो लिखें, ज़रूरी नहीं)<input id="rgU" type="tel" inputmode="numeric" maxlength="12" value="${esc(RGF.u)}" oninput="this.value=this.value.replace(/\D/g,'');RGF.u=this.value;regKeep()"></label>
+      <div class="rg-st wait rg-sum" style="font-size:15px">${esc(RGF.n)}, ${esc(RGF.c)}<br>जन्म तारीख: ${dobText(RGF.b)}<br>मोबाइल: ${esc(RGF.m)}</div>
       <div class="rg-msg" id="rgMsg"></div></div>
     <div class="rg-ft"><button class="btn light" onclick="regGo(2)">पीछे</button><button class="btn" id="rgSend" onclick="regSubmit()">Registration जमा करें</button></div>`;
   $('regBody').innerHTML=regTop()+`<div class="rg-bar">${bar}</div>`+body;
-  $('regBody').querySelectorAll('input').forEach(x=>{x.addEventListener('input',()=>{regRead();if($('rgMsg'))$('rgMsg').textContent=''});x.addEventListener('focus',()=>setTimeout(()=>x.scrollIntoView({block:'nearest'}),350))});
+  $('regBody').querySelectorAll('input,select').forEach(x=>{x.addEventListener('input',()=>{regRead();if($('rgMsg'))$('rgMsg').textContent=''});x.addEventListener('focus',()=>setTimeout(()=>x.scrollIntoView({block:'nearest'}),350))});
   if(k===1)regStatus()}
-function regRead(){let v=(i,k,f)=>{if($(i))RGF[k]=f?$(i).value.replace(/\D/g,''):$(i).value.trim()};v('rgM','m',1);v('rgN','n');v('rgA','a',1);v('rgC','c');v('rgU','u',1);regKeep()}
-const REG_AGE=[5,15];   // the event is for children of this age
-function regBad(){if(RGF.m.length!==10)return '10 अंकों का मोबाइल नंबर लिखिए।';if(RGF.n.length<2)return 'पूरा नाम लिखिए।';if(!RGF.a)return 'उम्र लिखिए।';if(!(+RGF.a>=REG_AGE[0]&&+RGF.a<=REG_AGE[1]))return `यह Event ${REG_AGE[0]} से ${REG_AGE[1]} साल के बच्चों के लिए है।`;if(RGF.c.length<2)return 'शहर / गाँव लिखिए।';return ''}
+function regRead(){let v=(i,k,f)=>{if($(i))RGF[k]=f?$(i).value.replace(/\D/g,''):$(i).value.trim()};v('rgM','m',1);v('rgN','n');if($('rgY')){let y=$('rgY').value,mo=$('rgMo').value,d=$('rgD').value;RGF.d3=[d,mo,y];RGF.b=y&&mo&&d?`${y}-${mo}-${d}`:'';RGF.a=RGF.b?String(ageOn(RGF.b)):''}v('rgC','c');v('rgU','u',1);regKeep()}
+const REG_AGE=[5,15];   // the event is for children of this age (full years on the day of the event)
+const MON=['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+function regDay(){return new Date(REG.ev&&REG.ev.start||sNow())}
+function ageOn(b){let [y,m,d]=b.split('-').map(Number),t=new Date(y,m-1,d),e=regDay();if(t.getMonth()!==m-1)return NaN;   // 31 February
+  return e.getFullYear()-y-(e.getMonth()<m-1||e.getMonth()===m-1&&e.getDate()<d?1:0)}
+function dobText(b){let x=String(b||'').split('-');return x.length===3?`${+x[2]} ${MON[+x[1]-1]} ${x[0]}`:''}
+function regDob(){let [d,m,y]=RGF.d3||[],p=n=>String(n).padStart(2,'0'),Y=regDay().getFullYear();
+  let sel=(id,first,list,v)=>`<select id="${id}" aria-label="${first}"><option value="">${first}</option>${list.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('')}</select>`;
+  return sel('rgD','दिन',Array.from({length:31},(_,i)=>[p(i+1),i+1]),d)+sel('rgMo','महीना',MON.map((t,i)=>[p(i+1),t]),m)+sel('rgY','साल',Array.from({length:18},(_,i)=>[String(Y-2-i),Y-2-i]),y)}
+const utrOf=r=>/^0*$/.test(r.utr||'')?'':String(r.utr);   // '' or 000000000000 = the student did not write it
+function regBad(){if(RGF.m.length!==10)return '10 अंकों का मोबाइल नंबर लिखिए।';if(RGF.n.length<2)return 'पूरा नाम लिखिए।';if(!RGF.b)return 'जन्म तारीख का दिन, महीना और साल चुनिए।';if(isNaN(+RGF.a)||RGF.a==='NaN')return 'जन्म तारीख सही चुनिए।';if(!(+RGF.a>=REG_AGE[0]&&+RGF.a<=REG_AGE[1]))return `यह Event ${REG_AGE[0]} से ${REG_AGE[1]} साल के बच्चों के लिए है।`;if(RGF.c.length<2)return 'शहर / गाँव लिखिए।';return ''}
 function regGo(k){regRead();if(k===2&&RGF.step===1){let e=RGF.block?'इस नंबर का registration पहले से है।':regBad();if(e){$('rgMsg').textContent=e;$('rgMsg').scrollIntoView({block:'nearest'});return}}RGF.step=k;regKeep();regDraw()}
 function regStatus(){let st=$('rgStatus');if(!st)return;st.style.display=RGF.st?'':'none';st.innerHTML=RGF.st||'';document.querySelectorAll('.rg-more').forEach(x=>x.style.display=RGF.block?'none':'');$('rgNext').style.display=RGF.block?'none':''}
 async function regMob(){if($('rgM')){$('rgM').value=$('rgM').value.replace(/\D/g,'');regRead()}let m=RGF.m;RGF.st='';RGF.block=false;regStatus();
@@ -2616,21 +2624,22 @@ async function regMob(){if($('rgM')){$('rgM').value=$('rgM').value.replace(/\D/g
   if(RGF.m!==m)return;
   if(ro&&ro.name){RGF.block=true;RGF.st=`<div class="rg-st ok">✅ ${esc(ro.name)}, आपका registration मंज़ूर है। आप Event में खेल सकते हैं।</div>`}
   else if(mk&&mk.st==='wait'){RGF.block=true;RGF.st='<div class="rg-st wait">⏳ आपका registration जमा है। Admin payment जाँच कर मंज़ूर करेंगे। थोड़ी देर बाद फिर देखिए।</div>'}
-  else if(mk&&mk.st==='no')RGF.st=`<div class="rg-st no">❌ पिछला registration मंज़ूर नहीं हुआ${mk.why?' ('+esc(mk.why)+')':''}। सही जानकारी और UTR के साथ फिर से भरिए।</div>`;
+  else if(mk&&mk.st==='no')RGF.st=`<div class="rg-st no">❌ पिछला registration मंज़ूर नहीं हुआ${mk.why?' ('+esc(mk.why)+')':''}। सही जानकारी के साथ फिर से भरिए।</div>`;
   if(RGF.block&&RGF.step!==1){RGF.step=1;regDraw()}else regStatus()}
 async function regSubmit(){regRead();let c=REG.cfg,{m,n,a,c:city,u}=RGF;
   const bad=t=>{$('rgMsg').textContent=t;$('rgSend').disabled=false};
   let e0=regBad();if(e0)return bad(e0);
-  if(u.length!==12)return bad('UTR पूरे 12 अंकों का होता है। UPI app में देखकर लिखिए।');
   $('rgSend').disabled=true;$('rgMsg').textContent='⏳ जमा हो रहा है…';
-  let mh=await sha(m),rec={name:n,mobile:m,age:+a,city,utr:u,amount:+(c.amount||20),at:sNow()};
+  let mh=await sha(m),rec={name:n,mobile:m,age:+a,dob:RGF.b,city,utr:u,amount:+(c.amount||20),at:sNow()};
   try{await ONLINE.db.ref('results/reg/info').set({reg:true,at:sNow()})}catch(e){}
-  try{await ONLINE.db.ref('results/reg/pl/'+m).set(rec)}
-  catch(e){return bad('जमा नहीं हुआ। इस नंबर से registration पहले से हो सकता है। इंटरनेट जाँचकर फिर कोशिश करें, या Admin से संपर्क कीजिए।')}
+  // if the database still asks for a 12-digit UTR, the same form is sent with 000000000000 in its place (the admin sees it as empty)
+  let done=false;const z={...rec,utr:u.length===12?u:'000000000000'},{dob,...old}=z;
+  for(const x of [rec,z,{...old,city:(city+' ('+RGF.b.split('-').reverse().join('-')+')').slice(-40)},old]){try{await ONLINE.db.ref('results/reg/pl/'+m).set(x);done=true;break}catch(e){}}
+  if(!done){return bad('जमा नहीं हुआ। इस नंबर से registration पहले से हो सकता है। इंटरनेट जाँचकर फिर कोशिश करें, या Admin से संपर्क कीजिए।')}
   try{await ONLINE.db.ref('leaders/reg/'+mh).set({st:'wait',at:sNow()})}catch(e){}
   if($('playerMobile'))$('playerMobile').value=m;
-  Object.assign(RGF,{step:1,m:'',n:'',a:'',c:'',u:'',st:''});try{localStorage.removeItem('toReg')}catch(e){}
-  regNote('wait',`🙏 धन्यवाद ${esc(n)}!<br>आपका registration जमा हो गया।<br><br>Admin payment (UTR ${esc(u)}) जाँच कर मंज़ूर करेंगे। उसके बाद आप इसी मोबाइल नंबर से Event में खेल सकेंगे।`)}
+  Object.assign(RGF,{step:1,m:'',n:'',a:'',b:'',d3:null,c:'',u:'',st:''});try{localStorage.removeItem('toReg')}catch(e){}
+  regNote('wait',`🙏 धन्यवाद ${esc(n)}!<br>आपका registration जमा हो गया।<br><br>Admin payment जाँच कर मंज़ूर करेंगे। ज़रूरत हुई तो इसी नंबर पर call करेंगे। उसके बाद आप इसी मोबाइल नंबर से Event में खेल सकेंगे।`)}
 function regClose(){$('reg').classList.add('hidden');showHome()}
 /* admin side */
 async function regCfgSave(){let upi=$('rgUpi').value.trim(),payee=$('rgPayee').value.trim(),amount=Math.max(1,parseInt($('rgAmt').value)||20),open=$('rgOpen').checked;
@@ -2640,11 +2649,11 @@ function regAdminListen(){ONLINE.db.ref('settings/reg').on('value',sn=>{let c=sn
   if(document.activeElement!==$('rgUpi'))$('rgUpi').value=c.upi||'';if(document.activeElement!==$('rgPayee'))$('rgPayee').value=c.payee||'';if(c.amount&&document.activeElement!==$('rgAmt'))$('rgAmt').value=c.amount;
   $('rgNow').innerHTML=c.upi?`UPI: <b>${esc(c.upi)}</b> · ${esc(c.payee||'')} · ₹${c.amount||20} · ${c.open?'<b style="color:#1f7a4d">🟢 खुला</b>':'<b style="color:#a33">🔴 बंद</b>'}`:'अभी UPI ID नहीं डाली।'})}
 function regAdminRender(){if(!$('rgPending'))return;let L=REGA.list.slice().sort((a,b)=>(a.at||0)-(b.at||0));
-  let utrCount={};L.forEach(r=>utrCount[r.utr]=(utrCount[r.utr]||0)+1);
+  let utrCount={};L.forEach(r=>{let k=utrOf(r);if(k)utrCount[k]=(utrCount[k]||0)+1});
   let nm=r=>String(r.name||'').toLowerCase().replace(/\s+/g,' ').trim(),nameCount={};L.forEach(r=>nameCount[nm(r)]=(nameCount[nm(r)]||0)+1);   // same name from another mobile
   let P=L.filter(r=>!r.ok&&!r.no),D=L.filter(r=>r.ok);
-  const row=(r,btn)=>`<tr><td style="text-align:left"><b>${esc(r.name)}</b>${nameCount[nm(r)]>1?' <span style="color:#a33;font-weight:800">⚠️ यही नाम दूसरे mobile से भी</span>':''}</td><td>${esc(r.mobile)}</td><td>${esc(r.age)}</td><td>${esc(r.city)}</td><td><b>${esc(r.utr)}</b>${utrCount[r.utr]>1?' <span style="color:#a33;font-weight:800">⚠️ यही UTR दो बार</span>':''}</td><td>₹${esc(r.amount)}</td><td>${admTime(r.at)}</td>${btn}</tr>`;
-  const head='<tr><th>नाम</th><th>मोबाइल</th><th>उम्र</th><th>शहर/गाँव</th><th>UTR</th><th>फ़ीस</th><th>समय</th><th></th></tr>';
+  const row=(r,btn)=>`<tr><td style="text-align:left"><b>${esc(r.name)}</b>${nameCount[nm(r)]>1?' <span style="color:#a33;font-weight:800">⚠️ यही नाम दूसरे mobile से भी</span>':''}</td><td style="white-space:nowrap"><a href="tel:+91${esc(r.mobile)}">📞 ${esc(r.mobile)}</a></td><td>${r.dob?dobText(r.dob)+'<br>':''}${esc(r.age)} साल</td><td>${esc(r.city)}</td><td><b>${esc(utrOf(r)||'—')}</b>${utrCount[utrOf(r)]>1?' <span style="color:#a33;font-weight:800">⚠️ यही UTR दो बार</span>':''}</td><td>₹${esc(r.amount)}</td><td>${admTime(r.at)}</td>${btn}</tr>`;
+  const head='<tr><th>नाम</th><th>मोबाइल</th><th>जन्म तारीख</th><th>शहर/गाँव</th><th>UTR</th><th>फ़ीस</th><th>समय</th><th></th></tr>';
   $('rgPending').innerHTML=P.length?`<table class="score-table">${head}${P.map(r=>row(r,`<td style="white-space:nowrap"><button class="btn" onclick="regOk('${r.mobile}')">✅ मंज़ूर</button> <button class="btn light" onclick="regNo('${r.mobile}')">❌ नहीं</button></td>`)).join('')}</table>`:'<div class="muted">कोई नया registration नहीं।</div>';
   $('rgDone').innerHTML=D.length?`<table class="score-table">${head}${D.map(r=>row(r,`<td><button class="btn light" onclick="regUndo('${r.mobile}')">↩ वापस</button></td>`)).join('')}</table>`:'<div class="muted">अभी कोई मंज़ूर नहीं।</div>';
   $('rgSum').textContent=D.length?`${D.length} मंज़ूर · कुल ₹${D.reduce((t,r)=>t+(+r.amount||0),0)}`:''}
@@ -2652,16 +2661,16 @@ async function regOk(m){let r=REGA.list.find(x=>x.mobile===m);if(!r)return;
   try{await ONLINE.db.ref('roster/'+m).update({name:r.name,age:r.age||'',city:r.city||'',reg:true});
     await ONLINE.db.ref('results/reg/pl/'+m).update({ok:true,no:null,okAt:sNow()});
     await ONLINE.db.ref('leaders/reg/'+await sha(m)).set({st:'ok',at:sNow()})}catch(e){alert('नहीं हुआ: '+e.message)}}
-async function regNo(m){let why=prompt('मंज़ूर क्यों नहीं? (student को दिखेगा)','UTR नहीं मिला');if(why===null)return;
+async function regNo(m){let why=prompt('मंज़ूर क्यों नहीं? (student को दिखेगा)','Payment नहीं मिला');if(why===null)return;
   try{await ONLINE.db.ref('leaders/reg/'+await sha(m)).set({st:'no',why:why||'',at:sNow()});
     await ONLINE.db.ref('results/reg/pl/'+m).remove()}catch(e){alert('नहीं हुआ: '+e.message)}}   // removed → the student can fill the form again
 async function regUndo(m){if(!confirm('इस student को Student list से हटाकर फिर "नए" में रखें?'))return;
   try{await ONLINE.db.ref('roster/'+m).remove();await ONLINE.db.ref('results/reg/pl/'+m).update({ok:null});
     await ONLINE.db.ref('leaders/reg/'+await sha(m)).set({st:'wait',at:sNow()})}catch(e){alert(e.message)}}
 function regCsv(all){let q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',L=REGA.list.filter(r=>all||r.ok).sort((a,b)=>(a.at||0)-(b.at||0));
-  let cnt={},nc={},nm=r=>String(r.name||'').toLowerCase().replace(/\s+/g,' ').trim();REGA.list.forEach(r=>{cnt[r.utr]=(cnt[r.utr]||0)+1;nc[nm(r)]=(nc[nm(r)]||0)+1});
+  let cnt={},nc={},nm=r=>String(r.name||'').toLowerCase().replace(/\s+/g,' ').trim();REGA.list.forEach(r=>{let k=utrOf(r);if(k)cnt[k]=(cnt[k]||0)+1;nc[nm(r)]=(nc[nm(r)]||0)+1});
   // UTR as text (="…") so Excel keeps all 12 digits and VLOOKUP / MATCH with the bank statement works
-  let csv='\ufeff'+['नाम','मोबाइल','उम्र','शहर/गाँव','UTR','फ़ीस','समय','स्थिति','ध्यान दें'].map(q).join(',')+'\n'+L.map(r=>[r.name,'="'+r.mobile+'"',r.age,r.city,'="'+r.utr+'"',r.amount,admTime(r.at),r.ok?'मंज़ूर':'नया (जाँच बाकी)',[cnt[r.utr]>1?'यही UTR दो बार':'',nc[nm(r)]>1?'यही नाम दूसरे mobile से भी':''].filter(Boolean).join(' · ')].map((v,i)=>i===1||i===4?v:q(v)).join(',')).join('\n');
+  let csv='\ufeff'+['नाम','मोबाइल','जन्म तारीख','उम्र','शहर/गाँव','UTR','फ़ीस','समय','स्थिति','ध्यान दें'].map(q).join(',')+'\n'+L.map(r=>[r.name,'="'+r.mobile+'"',r.dob?r.dob.split('-').reverse().join('-'):'',r.age,r.city,'="'+utrOf(r)+'"',r.amount,admTime(r.at),r.ok?'मंज़ूर':'नया (जाँच बाकी)',[cnt[utrOf(r)]>1?'यही UTR दो बार':'',nc[nm(r)]>1?'यही नाम दूसरे mobile से भी':''].filter(Boolean).join(' · ')].map((v,i)=>i===1||i===5?v:q(v)).join(',')).join('\n');
   let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=all?'registrations-all.csv':'registrations-approved.csv';a.click()}
 async function regBulk(){let got=new Set(($('rgBulk').value.match(/\d{12}/g)||[]));if(!got.size){$('rgBulkMsg').textContent='12 अंकों का कोई UTR नहीं मिला।';return}
   let cnt={};REGA.list.forEach(r=>cnt[r.utr]=(cnt[r.utr]||0)+1);
