@@ -862,7 +862,7 @@ body:not(.tw) .table:before{display:none}
   <div class="st-grid" id="stGrid"></div>
 </section>
 </main>
-<footer>Jaina Timeless Orbit · Online · <b>v12.41</b></footer>
+<footer>Jaina Timeless Orbit · Online · <b>v12.42</b></footer>
 
 <!-- colour choice for Wild / +4 -->
 <div id="colorPick" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose colour">
@@ -1059,7 +1059,7 @@ body:not(.tw) .table:before{display:none}
     </div>
     <div id="admExam" style="background:#eef2fb;border:2px solid #9fb2dd;border-radius:14px;padding:10px 12px;margin:8px 0">
       <h3 style="margin-top:0">📝 परीक्षा (Game के बाद)</h3>
-      <label style="font-size:17px;display:block"><input type="checkbox" id="exOpen" onchange="exOpenSave()"> <b>परीक्षा खुली है</b> — game पूरा करने वाले students को "📝 परीक्षा दें" दिखेगा</label>
+      <label style="font-size:17px;display:block"><input type="checkbox" id="exOpen" onchange="exOpenSave()"> <b>परीक्षा खुली है</b> — Event में round खत्म होते ही सबके लिए अपने आप खुलेगी</label>
       <div id="exNow" class="muted" style="margin:4px 0 8px"></div>
       <details><summary style="font-size:17px;cursor:pointer"><b>✏️ नया Paper बनाइए</b> (Excel / Google Sheet से)</summary>
         <div class="tools" style="margin-top:8px">Paper का नाम <input id="exTitle" placeholder="जैसे: आरों की परीक्षा"> समय <input id="exMin" type="number" min="1" max="180" value="10" style="width:76px"> मिनट</div>
@@ -2231,7 +2231,9 @@ async function onlineApi(path,data){
     // go back only to a game of THIS event that is still really going on (a move in the last 15 minutes); an old game is left behind
     if(lock&&lock.room){let og=(await oRef(lock.room).child('g').once('value')).val();
       let fresh=og&&sNow()-(og.turn_at||og.created||0)<15*60*1000,same=og&&(og.ev||'open')===curEv;
-      if(oActiveFor(og,lock.pid)&&fresh&&same)lockedRoom=lock.room}
+      if(oActiveFor(og,lock.pid)&&fresh&&same)lockedRoom=lock.room;
+      // event: his round ended while his phone was off → he still gets his result and the exam
+      else if(ev0&&same&&og.status==='finished'&&og.match&&og.match.over&&(og.players||[]).some(x=>x&&x.id===lock.pid&&x.mh===mh))lockedRoom=lock.room}
     if(lockedRoom&&(path!=='join'||String(data.code||'').toUpperCase()===lockedRoom)){ONLINE.ev=curEv;return oJoin(lockedRoom,name,mh,false)}
     if(lockedRoom)throw Error('यह मोबाइल नंबर अभी दूसरे room में खेल रहा है।');
     let ev=await playEvent(),now=sNow();ONLINE.ev=ev&&ev.id||'open';
@@ -2679,14 +2681,27 @@ async function exMark(id,mh){try{return (await ONLINE.db.ref('leaders/exam_'+id+
 async function exOffer(){let slots=['examSlot','examRow'].map(x=>$(x)).filter(Boolean);
   const put=h=>slots.forEach(el=>{el.innerHTML=h;el.classList.toggle('hidden',!h)});
   let p=exPass();if(!p||!p.mobile){put('');return}
-  let c=await exCfg();if(!c||!c.id||!c.open){put('');return}
-  let ev=await getEvent();if(ev&&(p.ev||'open')!==ev.id){put('');return}   // a practice game does not open the exam of the event
+  let c=await exCfg(),ev=await getEvent(),mine=!ev||(p.ev||'open')===ev.id;
+  if(c&&c.id&&!c.open&&ev&&mine&&atScore()&&!exDone(await exMark(c.id,p.mh))){   // round over, exam not opened yet: wait here, it opens by itself
+    $('examSlot').innerHTML='<div class="status" style="text-align:center;font-size:17px">⏳ परीक्षा थोड़ी देर में यहीं खुलेगी</div>';$('examSlot').classList.remove('hidden');
+    clearTimeout(exOffer.w);exOffer.w=setTimeout(()=>{if(atScore())exOffer()},4000);return}
+  if(!c||!c.id||!c.open){put('');return}
+  if(ev&&(p.ev||'open')!==ev.id){put('');return}   // a practice game does not open the exam of the event
   let mk=await exMark(c.id,p.mh);
   let sb=$('scoreBtns'),only=!(mk&&mk.done);   // game just finished and exam not given yet → only the exam button in the result popup
   if(sb&&$('examSlot'))[...sb.children].forEach(el=>{if(el.id!=='examSlot')el.classList.toggle('hidden',only)});
   put(mk&&mk.done?`<button class="btn light" style="width:100%" onclick="examOpen()">📝 परीक्षा का नतीजा देखें (${esc(p.name||'')})</button>`
-    :`<button class="btn exam-go" style="width:100%" onclick="examOpen()">📝 परीक्षा दें — ${esc(c.title||'')} (${esc(p.name||'')})</button>`)}
-async function examOpen(){let p=exPass();if(!p)return;
+    :`<button class="btn exam-go" style="width:100%" onclick="examOpen()">📝 परीक्षा दें — ${esc(c.title||'')} (${esc(p.name||'')})</button>`);
+  if(!only)return;
+  if(atScore())exAuto(c.id);                                                             // the round is over: the exam opens for everybody in the room
+  else if(mk&&mk.start&&exOffer.r!==c.id&&!$('lanSetup').classList.contains('hidden')&&!room){exOffer.r=c.id;examOpen()}}   // page was refreshed in the middle of the exam: straight back into it
+const exDone=m=>!!(m&&m.done),atScore=()=>!!$('examSlot')&&!$('scorePanel').classList.contains('hidden')&&!$('game').classList.contains('hidden');
+const EXAM_AFTER=10;   // seconds to look at the result
+function exAuto(id){let key=id+'|'+room;if(exAuto.key===key)return;exAuto.key=key;let end=Date.now()+EXAM_AFTER*1000;clearInterval(exAuto.t);
+  exAuto.t=setInterval(()=>{if(!atScore()||!$('exam').classList.contains('hidden')){clearInterval(exAuto.t);exAuto.key='';return}
+    let n=Math.ceil((end-Date.now())/1000),b=document.querySelector('#examSlot .exam-go');if(b)b.textContent='📝 परीक्षा '+Math.max(0,n)+' सेकंड में शुरू';
+    if(n<=0){clearInterval(exAuto.t);examOpen()}},250)}
+async function examOpen(){let p=exPass();if(!p)return;clearInterval(exAuto.t);
   if(room||G){try{if(lan)await leaveRoom();else exitGame()}catch(e){}}
   closeOverlays();$('leadBox').classList.add('hidden');show('exam');
   EX.done=false;EX.paper=null;EX.qord=null;EX.oord=null;clearInterval(EX.timer);$('exClock').textContent='--:--';$('exClock').classList.remove('low');$('exCount').textContent='';
