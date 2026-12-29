@@ -694,6 +694,7 @@ body:not(.tw) .table:before{display:none}
 .rg-card .qrbox{width:min(100%,264px,calc(var(--rgh,100dvh) - 486px));min-width:112px;aspect-ratio:1;background:#fff;border:2px solid #1f5a43;border-radius:14px;padding:4px;box-sizing:border-box;display:grid;place-items:center}
 .rg-card .qrbox img,.rg-card .qrbox svg{width:100%;height:100%;display:block}
 .rg-amt{font-size:clamp(17px,4.9vw,21px);font-weight:800;color:#1f5a43;line-height:1.25}.rg-upi{font-size:15px;line-height:1.4}
+#rgStatus .rg-wa{margin-top:12px}.rg-wa{display:grid;place-items:center;min-height:56px;padding:6px 12px;border-radius:14px;background:#128c4a;color:#fff;font-size:clamp(15px,4.8vw,18px);font-weight:800;line-height:1.25;text-align:center;text-decoration:none}
 .rg-pay{color:#1f5a43;font-weight:700;font-size:16px;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 16px;border:1.5px solid #1f5a43;border-radius:12px;text-decoration:none;background:#fff}
 @media (min-width:600px) and (min-height:640px){#reg{display:grid;place-items:center}.rg{width:540px;height:min(100%,690px)}}
 @media (orientation:landscape) and (max-height:480px){.rg{max-width:820px;gap:6px;padding:6px 12px}.rg-bar span{height:28px;font-size:14px}.rg-top small{display:none}.rg-x{height:38px}.rg-card{padding:10px}.rg-ft .btn{min-height:42px}
@@ -866,7 +867,7 @@ body:not(.tw) .table:before{display:none}
   <div class="st-grid" id="stGrid"></div>
 </section>
 </main>
-<footer>Jaina Timeless Orbit · Online · <b>v12.49</b></footer>
+<footer>Jaina Timeless Orbit · Online · <b>v12.50</b></footer>
 
 <!-- colour choice for Wild / +4 -->
 <div id="colorPick" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose colour">
@@ -2574,6 +2575,10 @@ function regFit(){let v=window.visualViewport;$('reg').style.setProperty('--rgh'
 if(window.visualViewport){visualViewport.addEventListener('resize',regFit);visualViewport.addEventListener('scroll',regFit)}else addEventListener('resize',regFit);
 function regFor(){let ev=EVT.v;return ev?dmy(ev.start)+' के Event के लिए · '+hm(ev.start):'Timeless Orbit Event के लिए'}
 const regTop=t=>`<div class="rg-top"><h2>Registration<small>${t||regFor()}</small></h2><button class="rg-x" onclick="regClose()" aria-label="बंद करें">✕</button></div>`;
+// the owner's WhatsApp: parents send the payment screenshot here, with the child's details already written
+const REG_WA='919379377771';
+function regWa(m,n,b,c){let t=['जय जिनेन्द्र 🙏','Timeless Orbit Event Registration','',...(n?['बच्चे का नाम: '+n]:['बच्चे का नाम: ']),'मोबाइल: '+m,...(b?['जन्म तारीख: '+dobText(b)]:[]),...(c?['शहर: '+c]:[]),'','Payment का Screenshot साथ में भेज रहे हैं।'].join('\n');
+  return `<a class="rg-wa" target="_blank" rel="noopener" href="https://wa.me/${REG_WA}?text=${encodeURIComponent(t)}">Screenshot WhatsApp पर भेजें</a>`}
 const regNote=(cls,t)=>{$('regBody').innerHTML=regTop()+`<span></span><div class="rg-card"><div class="rg-st ${cls}">${t}</div></div><div class="rg-ft one"><button class="btn light" onclick="regClose()">🏠 Home</button></div>`};
 async function regOpen(){show('reg');regFit();regNote('wait','⏳ खुल रहा है…');
   let c=await regCfg();REG.cfg=c;try{await getEvent()}catch(e){}
@@ -2621,14 +2626,14 @@ async function regMob(){if($('rgM')){$('rgM').value=$('rgM').value.replace(/\D/g
   try{mk=(await ONLINE.db.ref('leaders/reg/'+await sha(m)).once('value')).val()}catch(e){}
   if(RGF.m!==m)return;
   if(ro&&ro.name){RGF.block=true;RGF.st=`<div class="rg-st ok">✅ ${esc(ro.name)}, आपका registration मंज़ूर है। आप Event में खेल सकते हैं।</div>`}
-  else if(mk&&mk.st==='wait'){RGF.block=true;RGF.st='<div class="rg-st wait">⏳ आपका registration जमा है। Admin payment जाँच कर मंज़ूर करेंगे। थोड़ी देर बाद फिर देखिए।</div>'}
+  else if(mk&&mk.st==='wait'){RGF.block=true;RGF.st='<div class="rg-st wait">⏳ आपका registration जमा है। Payment का Screenshot नहीं भेजा हो तो अभी भेजिए।</div>'+regWa(m)}
   else if(mk&&mk.st==='no')RGF.st=`<div class="rg-st no">❌ पिछला registration मंज़ूर नहीं हुआ${mk.why?' ('+esc(mk.why)+')':''}। सही जानकारी के साथ फिर से भरिए।</div>`;
   if(RGF.block&&RGF.step!==1){RGF.step=1;regDraw()}else regStatus()}
 async function regSubmit(){regRead();let c=REG.cfg,{m,n,a,c:city,u}=RGF;
   const bad=t=>{$('rgMsg').textContent=t;$('rgMsg').scrollIntoView({block:'nearest'});$('rgSend').disabled=false};
   let e0=regBad();if(e0)return bad(e0);
   $('rgSend').disabled=true;$('rgMsg').textContent='⏳ जमा हो रहा है…';
-  let mh=await sha(m),rec={name:n,mobile:m,age:+a,dob:RGF.b,city,utr:u,amount:+(c.amount||20),at:sNow()};
+  let dob0=RGF.b,mh=await sha(m),rec={name:n,mobile:m,age:+a,dob:RGF.b,city,utr:u,amount:+(c.amount||20),at:sNow()};
   try{await ONLINE.db.ref('results/reg/info').set({reg:true,at:sNow()})}catch(e){}
   // if the database still asks for a 12-digit UTR, the same form is sent with 000000000000 in its place (the admin sees it as empty)
   let done=false;const z={...rec,utr:u.length===12?u:'000000000000'},{dob,...old}=z;
@@ -2637,7 +2642,8 @@ async function regSubmit(){regRead();let c=REG.cfg,{m,n,a,c:city,u}=RGF;
   try{await ONLINE.db.ref('leaders/reg/'+mh).set({st:'wait',at:sNow()})}catch(e){}
   if($('playerMobile'))$('playerMobile').value=m;
   Object.assign(RGF,{step:1,m:'',n:'',a:'',b:'',d3:null,c:'',u:'',st:''});try{localStorage.removeItem('toReg')}catch(e){}
-  regNote('wait',`🙏 धन्यवाद ${esc(n)}!<br>आपका registration जमा हो गया।<br><br>Admin payment जाँच कर मंज़ूर करेंगे। ज़रूरत हुई तो इसी नंबर पर call करेंगे। उसके बाद आप इसी मोबाइल नंबर से Event में खेल सकेंगे।`)}
+  regNote('ok',`✅ ${esc(n)}, registration जमा हो गया।<br><br>अब ₹${+(c.amount||20)} payment का Screenshot WhatsApp पर भेजिए। Admin के मंज़ूर करने के बाद आप इसी मोबाइल नंबर से Event में खेल सकेंगे।`);
+  $('regBody').querySelector('.rg-card').insertAdjacentHTML('beforeend',regWa(m,n,dob0,city))}
 function regClose(){$('reg').classList.add('hidden');showHome()}
 /* admin side */
 async function regCfgSave(){let upi=$('rgUpi').value.trim(),payee=$('rgPayee').value.trim(),amount=Math.max(1,parseInt($('rgAmt').value)||20),open=$('rgOpen').checked;
