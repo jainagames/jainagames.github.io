@@ -491,6 +491,7 @@ body.tw .bottom .log{background:#fff8e8cc}
 #seatLeft .fan i:first-child,#seatRight .fan i:first-child{margin-top:0}
 .seat .turn-tag,.seat .next-tag{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);white-space:nowrap;z-index:3}
 .seat{margin-bottom:9px}
+@media (min-width:761px){.seat.haspts{padding-bottom:15px}} /* the ▶ बारी tag sits on the lower edge: room for it under the points */
 .seat .seat-name{height:24px;flex-wrap:nowrap}
 #notice{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.3;
   height:calc(2.6em + 6px);box-sizing:border-box;align-content:center}
@@ -863,7 +864,7 @@ body:not(.tw) .table:before{display:none}
   <div class="st-grid" id="stGrid"></div>
 </section>
 </main>
-<footer>Jaina Timeless Orbit · Online · <b>v12.45</b></footer>
+<footer>Jaina Timeless Orbit · Online · <b>v12.46</b></footer>
 
 <!-- colour choice for Wild / +4 -->
 <div id="colorPick" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose colour">
@@ -988,7 +989,7 @@ body:not(.tw) .table:before{display:none}
 <li><b>हर बारी के लिए 45 सेकंड।</b> समय खत्म होने पर 1 कार्ड अपने आप उठ जाएगा और बारी आगे चली जाएगी।</li>
 <li>बीच वाले कार्ड को छूने पर वह बड़ा दिखता है — 🔊 सुनिए · 📚 सभी आरे।</li>
 <li><b>Room में जुड़ना (Event):</b> पहला खिलाड़ी आते ही <b>120 सेकंड</b> तक दूसरों का इंतज़ार। 4 खिलाड़ी आ जाएँ, या 120 सेकंड पूरे हों, तो सबको अपनी जगह दिखती है और <b>15 सेकंड</b> बाद खेल शुरू। कोई नहीं आया तो <b>🤖 Computer</b> आपके साथ खेलता है।</li>
-<li><b>अंक (Event):</b> हर room में <b>सिर्फ़ 1 Round</b>। जिसके कार्ड पहले खत्म हों वह room का विजेता — उसे बाकी सबके हाथ में बचे कार्डों के अंक मिलते हैं: <b>Knowledge card = 2</b> · <b>Skip / Reverse = 5</b> · <b>आरा बदलो (Wild) / +2 / +4 = 10</b>। सब rooms में जिसके अंक सबसे ज़्यादा, वह Event विजेता। अंक बराबर हों तो जिसका <b>खेल कम समय</b> में पूरा हुआ, वह ऊपर।</li>
+<li><b>अंक (Event):</b> हर room में <b>सिर्फ़ 1 Round</b>। <b>Game अंक 30 में से:</b> जिसके कार्ड पहले खत्म हों वह room का विजेता, उसे <b>पूरे 30</b>। बाकी सबके 30 में से हाथ में बचे कार्डों के अंक घटते हैं: <b>Knowledge card = 2</b> · <b>Skip / Reverse = 5</b> · <b>आरा बदलो (Wild) / +2 / +4 = 10</b>। फिर <b>कुल = Game अंक + परीक्षा के अंक</b>। बराबर हों तो जिसने परीक्षा जल्दी जमा की वह ऊपर।</li>
 </ul>
 </div>
 </details>
@@ -1076,7 +1077,7 @@ body:not(.tw) .table:before{display:none}
       <div id="exResults" class="tbl"></div>
     </div>
     <div class="tools" style="margin-top:10px"><button class="btn light" onclick="res3Csv()">⬇ तीनों Result — Excel (CSV)</button></div>
-    <h3>🏆 1. Game विजेता — सभी Rooms (अंक के हिसाब से)</h3><div class="muted" style="font-size:13px">हर Room का विजेता · बराबर अंक हों तो जिसने कम समय में जीता वह ऊपर</div><div id="admRes1" class="tbl"></div>
+    <h3>🏆 1. Game विजेता — सभी Rooms</h3><div class="muted" style="font-size:13px">हर Room का विजेता (सबके Game अंक 30) · जिसके साथियों के हाथ में ज़्यादा अंक बचे वह ऊपर · बराबर हों तो जिसने कम समय में जीता वह ऊपर</div><div id="admRes1" class="tbl"></div>
     <h3>📝 2. परीक्षा — अंक के हिसाब से</h3><div class="muted" style="font-size:13px">बराबर अंक हों तो जिसने परीक्षा जल्दी जमा की वह ऊपर</div><div id="admRes2" class="tbl"></div>
     <h3>⭐ 3. Combined — Game + परीक्षा</h3><div class="muted" style="font-size:13px">Game अंक: हर student के 30 अंक, हाथ में बचे cards के अंक घटते हैं (जीतने वाले के पूरे 30) · कुल = Game अंक + परीक्षा के अंक · बराबर हों तो परीक्षा जल्दी जमा करने वाला ऊपर</div><div id="admBoard" class="tbl"></div>
     <h3>🏆 Match विजेता</h3><div id="admWinners" class="cards"></div>
@@ -1436,9 +1437,11 @@ function loadLocalStats(){try{const v=JSON.parse(localStorage.getItem('timelessO
 
 function seatClass(rel,n){if(n===2)return 'top';if(n===3)return rel===1?'left':'right';return ['self','left','top','right'][rel]}
 function totalOf(name){let m=lan?S&&S.match:G&&G.match;return m&&m.totals?m.totals[name]||0:0}
-function seatHtml(name,count,active,extra,off,next){
+// one-round online game: the total is always 0 while playing, so it is not written
+function starOf(name){let m=lan?S&&S.match:G&&G.match;return m&&m.ev?'':'⭐ '+totalOf(name)}
+function seatHtml(name,count,active,extra,off,next){let pts=starOf(name)+(extra||'');
   let backs=Array.from({length:Math.min(count,8)},()=>'<i></i>').join('');
-  return `<div class="seat ${active?'active':''} ${off?'off':''} ${next?'next':''}"><div class="seat-name"><b>${esc(name)}</b><span class="cnt">${count}</span></div><div class="fan" style="--n:${Math.max(1,Math.min(count,8))}">${backs}</div><div class="pts">⭐ ${totalOf(name)}${extra||''}</div><span class="turn-tag">▶ बारी</span><span class="next-tag">अगला</span></div>`;
+  return `<div class="seat ${pts?'haspts':''} ${active?'active':''} ${off?'off':''} ${next?'next':''}"><div class="seat-name"><b>${esc(name)}</b><span class="cnt">${count}</span></div><div class="fan" style="--n:${Math.max(1,Math.min(count,8))}">${backs}</div>${pts?`<div class="pts">${pts}</div>`:''}<span class="turn-tag">▶ बारी</span><span class="next-tag">अगला</span></div>`;
 }
 function placeSeats(list){ // list: [{rel,html}]
   let n=list.length+1,top=[],left='',right='';
@@ -1803,8 +1806,12 @@ function renderScores(winner,rows,stats,m,isHost){
   if(m.over){$('winTitle').textContent=(net==='online'?'🏆 Room विजेता: ':'🏆 Match विजेता: ')+(winner||lname||'—');$('matchInfo').textContent=(m.target>0?'लक्ष्य '+m.target+' अंक पूरा · ':'')+'Round '+m.round+' में '+(winner||'—')+' जीते'}
   else{$('winTitle').textContent='🎉 Round '+m.round+': '+(winner||'—')+' जीते!';$('matchInfo').textContent='Match लक्ष्य: '+m.target+' अंक · जो पहले '+m.target+' अंक तक पहुँचेगा वह Match जीतेगा'}
   $('ptsLegend').innerHTML=(m.ev?'अंक: Knowledge card = 2 · Skip / Reverse = 5 · आरा बदलो / +2 / +4 = 10':'अंक: Knowledge card = '+kpText(m.kp)+' · Skip / Reverse / +2 = 20 · Wild / +4 = 50')+'. विजेता को बाकी सबके हाथ के कार्डों के अंक मिलते हैं।';
-  let list0=(rows||[]).slice().sort((a,b)=>(b.total??0)-(a.total??0));
-  $('scoreRows').innerHTML=list0.length?`<table class="score-table"><tr><th>खिलाड़ी</th><th>हाथ में बचे अंक</th><th>इस Round</th><th>कुल अंक</th></tr>`+
+  // online game: the same marks out of 30 as on the Leaderboard and in the admin results
+  let g30=!!(m.ev&&m.over&&net==='online');
+  if(g30){$('ptsLegend').innerHTML='जीतने वाले को पूरे '+CG_BASE+' · बाकी सबको '+CG_BASE+' − हाथ में बचे अंक';$('matchInfo').textContent=''}$('matchInfo').classList.toggle('hidden',g30);
+  let list0=(rows||[]).slice().sort((a,b)=>g30?(b.won?1:0)-(a.won?1:0)||(a.remaining||0)-(b.remaining||0):(b.total??0)-(a.total??0));
+  $('scoreRows').innerHTML=list0.length&&g30?`<table class="score-table"><tr><th>खिलाड़ी</th><th>हाथ में बचे अंक</th><th>Game अंक (${CG_BASE} में से)</th></tr>`+
+    list0.map(r=>`<tr class="${r.won?'won':''}"><td>${r.won?'🏆 ':''}${esc(r.name)}</td><td>${r.won?'—':r.remaining}</td><td class="tot">${gameAnk(!!r.won,r.remaining||0)}</td></tr>`).join('')+'</table>':list0.length?`<table class="score-table"><tr><th>खिलाड़ी</th><th>हाथ में बचे अंक</th><th>इस Round</th><th>कुल अंक</th></tr>`+
     list0.map(r=>`<tr class="${r.won?'won':''}"><td>${r.won?'🏆 ':''}${esc(r.name)}</td><td>${r.won?'—':r.remaining}</td><td>${r.won?'+'+(r.earned||0):'0'}</td><td class="tot">${r.total??0}</td></tr>`).join('')+'</table>':'<div class="muted">No score for this match.</div>';
   let home=`<button class="btn light" onclick="exitGame()">🏠 Home</button>`;
   let btns=m.over&&net==='online'&&ONLINE.ron?`<div id="examSlot" class="hidden" style="width:100%"></div><button class="btn" onclick="openLeaders()">🏆 Leaderboard</button>`+home+`<div class="muted" style="width:100%;margin-top:6px">🙏 धन्यवाद! हर student सिर्फ़ एक बार खेल सकता है।</div>`
@@ -1856,7 +1863,7 @@ function renderLobby(s){$('lobbyCount').textContent=s.players.length+'/4';
   if(isHost){let v=sel.value;let opts=s.players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');if(sel._o!==opts){sel.innerHTML=opts;sel._o=opts;if(v&&+v<s.players.length)sel.value=v}}
   let me=s.players.find(p=>p.id===pid);$('readyBtn').textContent=me&&me.ready?'Not Ready':"I'm Ready";
   if(onl&&s.quick&&s.comp!==false){$('lobbyPlayers').className='players lb-seats';$('lobbyPlayers').innerHTML=[0,1,2,3].map(i=>{let p=s.players[i];return p?`<div class="lobby-p${p.id===pid?' me':''}${p.connected===false?' off':''}"><i>${i+1}</i><b>${p.bot?'Computer':esc(p.name)}</b></div>`:`<div class="lobby-p none"><i>${i+1}</i></div>`}).join('');return}
-  $('lobbyPlayers').innerHTML=s.players.map(p=>`<div class="lobby-p"><b>${esc(p.name)}</b>${p.id===s.host_id?' <span class="muted">(host)</span>':''}<div class="pill">${p.ready?'READY':'NOT READY'}${p.connected===false?' · RECONNECTING':''}</div></div>`).join('')}
+  $('lobbyPlayers').innerHTML=s.players.map(p=>`<div class="lobby-p"><b>${esc(p.name)}</b>${p.id===s.host_id?' <span class="muted">(host)</span>':''}<div class="pill">${p.ready?'READY':'NOT READY'}${p.connected===false?' फिर जुड़ रहे हैं':''}</div></div>`).join('')}
 async function toggleReady(){try{let r=await api('ready',{code:room,player_id:pid});renderLobby(r.state)}catch(e){lanError(e)}}
 function saveLobbySettings(){if(net!=='online'||!room)return;api('settings',{code:room,player_id:pid,first:+$('lanFirst').value||0,kp:+$('lanKp').value,target:+$('lanTarget').value}).catch(()=>{})}
 async function startLan(){try{let f=$('lanFirst');await api('start',{code:room,player_id:pid,first:f&&f.value?+f.value:0,target:+$('lanTarget').value,kp:+$('lanKp').value});await refreshLan()}catch(e){lanError(e)}}
@@ -1903,12 +1910,12 @@ function renderLanGame(s,force){
   $('turnInfo').textContent=myTurn?(window.matchMedia('(max-width:760px)').matches?'आपकी बारी':'YOUR TURN'):(window.matchMedia('(max-width:760px)').matches?'बारी: ':'TURN: ')+s.current_name;
   $('youInfo').textContent=s.you.name;
   $('directionInfo').textContent=s.direction===1?'↻ Clockwise':'↺ Anti-clockwise';
-  placeSeats(s.players.map((p,i)=>({p,rel:(i-myIdx+n)%n})).filter(x=>x.rel!==0).map(x=>({rel:x.rel,html:seatHtml(x.p.name,x.p.count,x.p.id===s.current_id,x.p.connected===false?' · RECONNECTING':'',x.p.connected===false,s.status==='playing'&&s.players[((s.turn??s.players.findIndex(q=>q.id===s.current_id))+(s.direction||1)+n*4)%n]&&s.players[((s.turn??s.players.findIndex(q=>q.id===s.current_id))+(s.direction||1)+n*4)%n].id===x.p.id)})));
+  placeSeats(s.players.map((p,i)=>({p,rel:(i-myIdx+n)%n})).filter(x=>x.rel!==0).map(x=>({rel:x.rel,html:seatHtml(x.p.name,x.p.count,x.p.id===s.current_id,x.p.connected===false?' फिर जुड़ रहे हैं':'',x.p.connected===false,s.status==='playing'&&s.players[((s.turn??s.players.findIndex(q=>q.id===s.current_id))+(s.direction||1)+n*4)%n]&&s.players[((s.turn??s.players.findIndex(q=>q.id===s.current_id))+(s.direction||1)+n*4)%n].id===x.p.id)})));
   paintTable(s.top,s.color,s.deck_count,myTurn&&!s.needs_color);
   let meP=s.players[myIdx]||{count:0};
   $('roundInfo').textContent=s.match?'Round '+s.match.round+(s.match.target>0?' · लक्ष्य '+s.match.target:''):'';
   $('hand').classList.toggle('myturn',myTurn&&!s.needs_color);
-  $('handTitle').innerHTML=(myTurn?'<span class="turnbadge">▶ आपकी बारी</span>':(s.status==='playing'?'<span class="waitbadge">⏳ '+esc(s.current_name)+' की बारी</span>':esc(s.you.name)))+' <span class="star">⭐ '+totalOf(s.you.name)+'</span>';
+  $('handTitle').innerHTML=(myTurn?'<span class="turnbadge">▶ आपकी बारी</span>':(s.status==='playing'?'<span class="waitbadge">⏳ '+esc(s.current_name)+' की बारी</span>':esc(s.you.name)))+' <span class="star">'+starOf(s.you.name)+'</span>';
   let key=JSON.stringify((s.you.hand||[]).map(c=>c.page))+'|'+myTurn+'|'+s.color+'|'+(s.top&&s.top.page)+'|'+s.needs_color;
   key+='|'+!!s.drawn;
   if(force||key!==lastHandKey){paintHand(s.you.hand||[],myTurn,!!s.needs_color,!!s.drawn);lastHandKey=key}else paintReader();
@@ -2025,8 +2032,8 @@ async function openLeaders(){let box=$('leadBox');box.classList.remove('hidden')
   catch(e){$('leadList').innerHTML='<div class="muted">Leaderboard अभी नहीं खुल सका।</div>'}}
 let COMPON={v:null,t:0};
 async function compOn(){if(COMPON.v===null||Date.now()-COMPON.t>20000){try{let v=(await ONLINE.db.ref('settings/comp').once('value')).val();COMPON.v=v!==false}catch(e){COMPON.v=true}COMPON.t=Date.now()}return COMPON.v}
-const AWAY_SECONDS=12;   // a player who closed the page: his turn waits 12 s, not 45, so the others are not held up. When he is back he has the full time again.
-function turnLimit(g){let c=g.players&&g.players[g.turn],p=ONLINE.cache&&ONLINE.cache.p;return c&&!c.bot&&p&&Object.keys(p).length&&!p[c.id]?AWAY_SECONDS:TURN_SECONDS}
+const AWAY_AGAIN=4,AWAY_SECONDS=12;   // a player who closed the page: his turn waits 12 s, not 45, so the others are not held up. When he is back he has the full time again.
+function turnLimit(g){let c=g.players&&g.players[g.turn],p=ONLINE.cache&&ONLINE.cache.p;return c&&!c.bot&&p&&Object.keys(p).length&&!p[c.id]?(c.aw?AWAY_AGAIN:AWAY_SECONDS):TURN_SECONDS}   // aw: he already missed a turn while away
 const QUICK_WAIT=120,FULL_WAIT=15;   // competition room: waits 120 s from the first player; 4 players start at once; alone after 120 s → plays with the computer
 const BOT_NAME='Computer 🤖';
 const COMP={target:0,kp:2};   // event: ONE round per room; the winner gets the points of everyone's remaining cards   // competition rules are fixed — nobody can change them
@@ -2324,7 +2331,7 @@ async function onlineApi(path,data){
     }
     if(path==='timeout'){   // any player's device may report it; only the first report counts
       if(g.status!=='playing'||g.turn_at!==data.expect||sNow()-g.turn_at<turnLimit(g)*1000)return;
-      let c=g.players[g.turn],pend=g.pending;
+      let c=g.players[g.turn],pend=g.pending;if(turnLimit(g)<TURN_SECONDS)c.aw=1;else delete c.aw;
       if(pend&&pend.player===c.id){let col=bestColorOf(c.hand);g.color=col;delete g.pending;
         if(pend.value==='+4')oPlus4(g);else oAdvance(g);
         g.message='समय खत्म — '+c.name+' के लिए आरा चुना: '+ARA_NAME[colors.indexOf(col)]}
@@ -2361,7 +2368,7 @@ async function onlineApi(path,data){
     }
     if(path!=='action')throw Error('Unknown action.');
     if(g.status!=='playing')throw Error('Game अभी चल नहीं रहा।');
-    let a=data.action;
+    let a=data.action;{let c0=g.players.find(x=>x.id===me);if(c0)delete c0.aw}   // he is back
     if(['play','draw','pass'].includes(a)&&sNow()<(g.turn_at||0))throw Error('⏳ एक पल रुकिए…');
     if(a==='play'){
       if(g.pending)throw Error('पहले आरा (रंग) चुनिए।');
@@ -2509,7 +2516,7 @@ function adminRender(){let rows=adminFiltered();
   $('admWinners').innerHTML=wins.map(r=>`<div class="wcard"><b>🏆 ${esc(r.name)}</b><div class="mob">📱 ${esc(r.mobile||'—')}</div><div>कुल अंक: <b>${r.total}</b> · Round ${r.round}</div><div class="meta">🛕 ${esc(r.title||r.room)} · ${admTime(r.at)}</div></div>`).join('')||'<div class="muted">अभी कोई Match पूरा नहीं हुआ।</div>';
   let R=res3(rows);RES3=R;
   const medal=i=>['🥇','🥈','🥉'][i]||i+1,tb=(h,b)=>`<table class="score-table"><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr>${b}</table>`;
-  $('admRes1').innerHTML=R.win.length?tb(['#','नाम','मोबाइल','Room','अंक','जीतने में समय'],R.win.map((b,i)=>`<tr class="${i<3?'won':''}"><td>${medal(i)}</td><td style="text-align:left">${esc(b.name)}${b.bot?' <span class="muted">(🤖 के साथ)</span>':''}</td><td>${esc(b.mobile||'—')}</td><td>${esc(b.title||b.room||'')}</td><td><b>${b.total}</b></td><td>${mmss(b.secs)}</td></tr>`).join('')):'<div class="muted">अभी कोई Room पूरा नहीं हुआ।</div>';
+  $('admRes1').innerHTML=R.win.length?tb(['#','नाम','मोबाइल','Room','साथियों के बचे अंक','जीतने में समय'],R.win.map((b,i)=>`<tr class="${i<3?'won':''}"><td>${medal(i)}</td><td style="text-align:left">${esc(b.name)}${b.bot?' <span class="muted">(🤖 के साथ)</span>':''}</td><td>${esc(b.mobile||'—')}</td><td>${esc(b.title||b.room||'')}</td><td><b>${b.total}</b></td><td>${mmss(b.secs)}</td></tr>`).join('')):'<div class="muted">अभी कोई Room पूरा नहीं हुआ।</div>';
   $('admRes2').innerHTML=R.ex.length?tb(['#','नाम','मोबाइल','अंक','जमा करने में समय'],R.ex.map((x,i)=>`<tr class="${i<3?'won':''}"><td>${medal(i)}</td><td style="text-align:left">${esc(x.name)}</td><td>${esc(x.mobile||'—')}</td><td><b>${x.sc}</b>${x.tot?' / '+x.tot:''}</td><td>${mmss(x.secs)}</td></tr>`).join('')):'<div class="muted">अभी किसी ने परीक्षा नहीं दी।</div>';
   $('admBoard').innerHTML=R.all.length?tb(['#','नाम','मोबाइल','हाथ में बचे अंक','Game (30 में)','परीक्षा','कुल','परीक्षा का समय'],R.all.map((b,i)=>`<tr class="${i<3?'won':''}"><td>${medal(i)}</td><td style="text-align:left">${b.won?'🏆 ':''}${esc(b.name)}</td><td>${esc(b.mobile||'—')}</td><td>${b.won?'— (जीते)':b.left}</td><td>${b.g}</td><td>${b.x??'—'}</td><td><b>${b.sum}</b></td><td>${b.xs!=null?mmss(b.xs):'—'}</td></tr>`).join('')):'<div class="muted">अभी कोई नतीजा नहीं।</div>';
   $('admRounds').innerHTML=rows.length?`<table class="score-table"><tr><th>समय</th><th>Room</th><th>Round</th><th>नाम</th><th>मोबाइल</th><th>इस Round</th><th>कुल अंक</th><th>खेल का समय</th><th>Match</th></tr>`+
@@ -2530,7 +2537,7 @@ function res3(rows){
   let A=Object.values(by).map(b=>Object.assign(b,{sum:b.g+(b.x||0)})).sort((a,b)=>b.sum-a.sum||(a.xs??1e9)-(b.xs??1e9)||b.g-a.g);
   return {win:W,ex:X,all:A}}
 function res3Csv(){let R=RES3||res3(adminFiltered()),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',L=[];
-  L.push(['1. Game विजेता — सभी Rooms'].map(q).join(','));L.push(['#','नाम','मोबाइल','Room','अंक','जीतने में समय'].map(q).join(','));
+  L.push(['1. Game विजेता — सभी Rooms'].map(q).join(','));L.push(['#','नाम','मोबाइल','Room','साथियों के बचे अंक','जीतने में समय'].map(q).join(','));
   R.win.forEach((b,i)=>L.push([i+1,b.name,"'"+(b.mobile||''),b.title||b.room,b.total,mmss(b.secs)].map(q).join(',')));
   L.push('');L.push(['2. परीक्षा'].map(q).join(','));L.push(['#','नाम','मोबाइल','अंक','कुल अंक','जमा करने में समय'].map(q).join(','));
   R.ex.forEach((x,i)=>L.push([i+1,x.name,"'"+(x.mobile||''),x.sc,x.tot,mmss(x.secs)].map(q).join(',')));
