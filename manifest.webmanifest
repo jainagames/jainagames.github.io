@@ -1,0 +1,103 @@
+{
+ "id": "/",
+ "name": "Jaina Games",
+ "short_name": "Jaina Games",
+ "description": "खेलते-खेलते जैन धर्म सीखें: Eriya Yatana, Dobble, Timeless Orbit और Vibes",
+ "lang": "hi",
+ "dir": "ltr",
+ "start_url": "/?app=1",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#431e1d",
+ "theme_color": "#f4e8d2",
+ "categories": [
+  "games",
+  "education",
+  "kids"
+ ],
+ "icons": [
+  {
+   "src": "shared/art/app-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "shared/art/app-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "shared/art/app-mask-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "shared/art/app-mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Timeless Orbit",
+   "url": "/orbit/",
+   "icons": [
+    {
+     "src": "shared/art/app-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Dobble",
+   "url": "/dobble/",
+   "icons": [
+    {
+     "src": "shared/art/app-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Eriya Yatana",
+   "url": "/eriya/",
+   "icons": [
+    {
+     "src": "shared/art/app-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Vibes",
+   "url": "/vibes/",
+   "icons": [
+    {
+     "src": "shared/art/app-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "shared/art/shot-phone.png",
+   "sizes": "412x840",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Jaina Games"
+  },
+  {
+   "src": "shared/art/shot-wide.png",
+   "sizes": "1366x700",
+   "type": "image/png",
+   "form_factor": "wide",
+   "label": "Jaina Games"
+  }
+ ]
+}

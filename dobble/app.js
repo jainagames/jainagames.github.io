@@ -36,7 +36,7 @@ const pic = p => window.PICS?.[p] || p;                    // the preview build 
 let S, me, events = {}, room = null, tick = null, off = [], page = '';
 let unRooms = null;
 const go = (name, html) => { page = name; unRooms?.(); unRooms = null; $('#demo').hidden = !S?.demo || name === 'game'; app.innerHTML = html; soundBtn(); sfx.scene(name); scrollTo(0, 0); if (name === 'home') window.splashReady?.(); };
-const soundBtn = () => { const t = $('.gt', app) || $('.hero .top', app) || $('.hero .in', app); if (t && sfx.button) t.insertBefore(sfx.button(), t.matches('.top,.gt') ? t.lastElementChild : null); };
+const soundBtn = () => { const sn = $('.sn', app); if (sn && sfx.button) return sn.replaceWith(sfx.button()); const t = $('.gt', app) || $('.hero .top', app) || $('.hero .in', app); if (t && sfx.button) t.insertBefore(sfx.button(), t.matches('.top,.gt') ? t.lastElementChild : null); };
 const on = (sel, fn, r) => $$(sel, r).forEach(b => b.onclick = () => fn(b));
 const openDlg = html => { dlg.innerHTML = html; dlg.showModal(); on('[data-x]', () => dlg.close(), dlg); };
 const ask = (q, yes, fn) => { openDlg(`<div class="stack"><h2>${q}</h2><div class="row"><button class="b g" data-x>नहीं</button><button class="b r" id="yes">${yes}</button></div></div>`); $('#yes').onclick = () => { dlg.close(); fn(); }; };
@@ -166,17 +166,16 @@ async function home() {
       ${reg ? `<p style="margin:0;font-weight:700;color:var(--ok)">रजिस्ट्रेशन हो गया ✓ इसी फोन से आइए।</p>` : `<button class="b" id="evreg">${isExam(e) ? 'परीक्षा' : 'इवेंट'} में रजिस्टर करें</button>`}</div>` : '')
       + `<div class="stack"><h2>कौन सा गेम?</h2>
       ${modeSeg(mode)}
-      <div class="seg">${ROUNDS.map(([n, t]) => `<button data-r="${n}" aria-pressed="${n === pick}">${t}</button>`).join('')}</div>
-      <button class="b" id="quick">खेलें</button>
-      <div class="row"><button class="b g" id="mk">दोस्तों का रूम बनाएँ</button><button class="b g" id="jn">रूम कोड डालें</button></div>
+      <div class="seg lo">${ROUNDS.map(([n, t]) => `<button data-r="${n}" aria-pressed="${n === pick}">${t}</button>`).join('')}</div>
+      <button class="b start" id="quick">खेलें</button>
+      <div class="two"><button class="b g" id="mk">दोस्तों का रूम बनाएँ</button><button class="b g" id="jn">रूम कोड डालें</button></div>
       </div>`;
   }
-  go('home', `<header class="hero"><div class="in"><a class="jg" href="../index.html">सभी Jaina Games</a><div class="top"><h1>Jaina Dobble</h1><button class="link" id="who">${me ? esc(me.name) : 'नाम लिखें'}</button></div>
-    <div class="fan"><img src="${pic(`cards/1.webp`)}" alt="नवकार मंत्र वाला कार्ड"><img src="${pic(`cards/2.webp`)}" alt="तीर्थंकर वाला कार्ड"></div></div></header>
-    <section class="sheet"><div class="in stack" style="gap:22px">${main}
-    <details class="how"><summary>कैसे खेलें</summary><ol><li>दोनों कार्ड में एक चित्र समान है। उसे सबसे पहले दबाएँ।</li><li>सही चित्र +${DEF.c}, गलत −${DEF.w}।</li><li>Classic Battle: पहले दबाने वाला जीते। Speed Challenge: जल्दी का बोनस +${DEF.s} तक।</li></ol></details>
-    <div class="row"><button class="b g" id="res">रिज़ल्ट और लीडरबोर्ड</button><button class="b g" id="learn">57 चित्र सीखें</button></div>
-    <button class="link" id="adm" style="color:var(--mute);justify-self:center">एडमिन</button></div></section>`);
+  go('home', `<div class="st"><header class="top"><a class="ic" href="../index.html" aria-label="Jaina Games का होम"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M6 9.5V20h12V9.5"/></svg></a><h1>Jaina Dobble</h1><i class="sn"></i></header>
+    <div class="pics"><img class="disc" src="${pic(`cards/1.webp`)}" alt="नवकार मंत्र वाला कार्ड"><img class="disc" src="${pic(`cards/2.webp`)}" alt="तीर्थंकर वाला कार्ड"></div>
+    <div class="ctl" id="dg">${main}
+    <div class="two"><button class="b g" id="res">रिज़ल्ट, लीडरबोर्ड</button><button class="b g" id="who">${me ? esc(me.name) : 'नाम लिखें'}</button></div>
+    <div class="two"><button class="b g" id="learn">57 चित्र सीखें</button><details class="how"><summary>कैसे खेलें</summary><ol><li>दोनों कार्ड में एक चित्र समान है। उसे सबसे पहले दबाएँ।</li><li>सही चित्र +${DEF.c}, गलत −${DEF.w}।</li><li>Classic Battle: पहले दबाने वाला जीते। Speed Challenge: जल्दी का बोनस +${DEF.s} तक।</li></ol></details></div></div></div>`);
   on('[data-m]', b => { mode = b.dataset.m; $$('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   on('[data-r]', b => { pick = +b.dataset.r; $$('[data-r]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   const bind = (id, fn) => { const b = $('#' + id); if (b) b.onclick = fn; };
@@ -332,7 +331,7 @@ const send = (n, t) => { const g = room; g.sent = n; return S.set(`rooms/${g.id}
 function drawWait(R, live, now) {
   const m = R.meta, left = Math.max(0, Math.ceil((m.at - now) / 1000));
   if (page !== 'lobby') {
-    go('lobby', `<header class="hero"><div class="in top"><h1 style="font-size:32px">खिलाड़ियों का इंतज़ार</h1><button class="link" id="ex">बाहर</button></div></header>
+    go('lobby', `<header class="hero"><div class="in top"><h1 style="font-size:clamp(22px,6.4vw,32px)">खिलाड़ियों का इंतज़ार</h1><button class="link" id="ex">बाहर</button></div></header>
       <section class="sheet" style="margin-top:16px"><div class="in stack">
       ${m.priv ? `<div class="box stack"><p class="mu">दोस्तों को यह कोड भेजें</p><div class="code">${room.id}</div><a class="b g" style="text-align:center;text-decoration:none;line-height:32px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Jaina Dobble खेलें! रूम कोड: ' + room.id)}">WhatsApp पर भेजें</a></div>` : ''}
       <div style="text-align:center"><div class="num" id="lf" style="font-size:88px;font-weight:800;color:var(--red);line-height:1"></div><p class="mu">सेकंड</p></div>
@@ -708,7 +707,7 @@ function parseQ(text) {
   return { good, bad };
 }
 async function exEditor(e) {
-  go('admin', `<header class="hero"><div class="in top"><h1 style="font-size:32px">प्रश्न</h1><button class="link" id="bk">वापस</button></div></header><section class="sheet" style="margin-top:16px"><div class="in stack" id="ab"><p class="mu">खुल रहा है…</p></div></section>`);
+  go('admin', `<header class="hero"><div class="in top"><h1 style="font-size:clamp(22px,6.4vw,32px)">प्रश्न</h1><button class="link" id="bk">वापस</button></div></header><section class="sheet" style="margin-top:16px"><div class="in stack" id="ab"><p class="mu">खुल रहा है…</p></div></section>`);
   $('#bk').onclick = () => panel('ev');
   let p, k; try { [p, k] = await Promise.all([A.get('exam/' + e.id), A.get('examkey/' + e.id)]); } catch (x) { $('#ab').innerHTML = `<p class="err">${OLD_RULES}</p>`; return; }
   let l = asList(p).map((q, i) => ({ ...q, c: +(k || '')[i] || 0 }));
@@ -759,7 +758,7 @@ const bindGal = () => $$('[data-l]').forEach(b => {
     sfx.say?.(NAMES[i - 1]); openDlg(`<div class="stack"><img class="tx" width="900" height="900" src="${pic(`text/${i}.webp`)}" alt="${NAMES[i - 1]} का विवरण"><button class="b" data-x>बंद करें</button></div>`); };
 });
 function learn() {
-  go('learn', `<header class="hero"><div class="in top"><h1 style="font-size:32px">57 चित्र सीखें</h1><button class="link" id="hm">होम</button></div></header><section class="sheet" style="margin-top:16px"><div class="in stack"><p class="mu">चित्र दबाकर उसका अर्थ पढ़ें।</p>${gallery(NAMES.map((_, i) => i + 1))}</div></section>`);
+  go('learn', `<header class="hero"><div class="in top"><h1 style="font-size:clamp(22px,6.4vw,32px)">57 चित्र सीखें</h1><button class="link" id="hm">होम</button></div></header><section class="sheet" style="margin-top:16px"><div class="in stack"><p class="mu">चित्र दबाकर उसका अर्थ पढ़ें।</p>${gallery(NAMES.map((_, i) => i + 1))}</div></section>`);
   $('#hm').onclick = home; bindGal();
 }
 
@@ -769,7 +768,7 @@ async function results(tab, evId) {
   const l = evList(), cur = currentEvent();
   tab ||= cur ? 'ev' : 'lb';
   const e = l.find(x => x.id === evId) || cur || l[0];
-  go('results', `<header class="hero"><div class="in top"><h1 style="font-size:32px">रिज़ल्ट</h1><button class="link" id="hm">होम</button></div></header><section class="sheet" style="margin-top:16px"><div class="in stack">
+  go('results', `<header class="hero"><div class="in top"><h1 style="font-size:clamp(22px,6.4vw,32px)">रिज़ल्ट</h1><button class="link" id="hm">होम</button></div></header><section class="sheet" style="margin-top:16px"><div class="in stack">
     ${l.length ? `<div class="seg"><button data-t="ev" aria-pressed="${tab === 'ev'}">इवेंट</button><button data-t="lb" aria-pressed="${tab === 'lb'}">लीडरबोर्ड</button></div>` : '<h2>लीडरबोर्ड</h2>'}
     <div class="stack" id="rb"><p class="mu">खुल रहा है…</p></div></div></section>`);
   $('#hm').onclick = home; on('[data-t]', b => results(b.dataset.t, evId));
@@ -809,7 +808,7 @@ async function admin() {
 }
 const local = t => { const d = new Date(t); return { d: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, t: `${pad(d.getHours())}:${pad(d.getMinutes())}` }; };
 async function panel(tab, arg) {
-  go('admin', `<header class="hero"><div class="in top"><h1 style="font-size:32px">एडमिन</h1><span><button class="link" id="hm">होम</button>${A.demo ? '' : ' <button class="link" id="lo">लॉगआउट</button>'}</span></div></header>
+  go('admin', `<header class="hero"><div class="in top"><h1 style="font-size:clamp(22px,6.4vw,32px)">एडमिन</h1><span><button class="link" id="hm">होम</button>${A.demo ? '' : ' <button class="link" id="lo">लॉगआउट</button>'}</span></div></header>
     <section class="sheet" style="margin-top:16px"><div class="in stack"><div class="seg">${[['ev', 'इवेंट'], ['st', 'स्टूडेंट'], ['rm', 'रूम'], ['op', 'ओपन']].map(([k, t]) => `<button data-t="${k}" aria-pressed="${k === tab}">${t}</button>`).join('')}</div><div class="stack" id="ab"><p class="mu">खुल रहा है…</p></div></div></section>`);
   $('#hm').onclick = home; if ($('#lo')) $('#lo').onclick = () => { closeAdmin(); home(); };
   on('[data-t]', b => panel(b.dataset.t));

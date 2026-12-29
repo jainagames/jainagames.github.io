@@ -1,0 +1,32 @@
+/* The first screen of Eriya, Dobble and Vibes: title, picture, buttons. It always fits one screen; the picture takes the space that is left. */
+.st{--gp:10px;--bh:50px;max-width:760px;margin:0 auto;width:100%;min-height:100vh;min-height:100dvh;display:grid;grid-template:46px minmax(118px,1fr) auto/minmax(0,1fr);gap:var(--gp);padding:10px max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.st>.top{display:flex;align-items:center;gap:10px}.st>.top h1{flex:1;font-size:clamp(23px,7vw,32px);line-height:1.1;color:var(--red);font-weight:800;white-space:nowrap}
+.st>.top .snd{margin:0;width:46px;height:46px}
+.pics{container-type:size;display:flex;align-items:center;justify-content:center;gap:3%;max-height:125vw}
+.pics img{display:block;height:auto;width:130px;width:min(47cqw,94cqh);aspect-ratio:1;flex:none}
+.pics img:first-child{transform:rotate(-5deg)}.pics img:last-child{transform:rotate(5deg)}
+.pics .rd9{border-radius:9%;box-shadow:0 4px 12px #6b4a2055}.pics .disc{clip-path:circle(47.8%)}
+.pics .tr{border:0;padding:6px;border-radius:16px;background:#a17bb5;box-shadow:0 4px 14px #0003;cursor:pointer}
+.pics .tr img{width:120px;width:min(calc(100cqw - 12px),calc((100cqh - 16px)*.7464));aspect-ratio:468/627;transform:none;border-radius:11px}
+.ctl,.st .stack{display:grid;gap:var(--gp);grid-template-columns:minmax(0,1fr);align-content:start}
+.st .ctl h2{font-size:19px;line-height:1.25;color:var(--red);margin:0 0 5px}
+.st .seg{display:grid;grid:auto/auto-flow minmax(0,1fr);gap:8px;background:none;padding:0;border-radius:0}
+.st .seg button{height:58px;min-height:0;border:2px solid var(--line);border-radius:14px;background:#fff;color:inherit;padding:0 4px;font-weight:700;line-height:1.2}
+.st .seg.s button,.st .seg.lo button{height:var(--bh);font-size:16px}
+.st .seg small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.st .seg [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.st .seg [aria-pressed=true] small{color:#fff}
+.st .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gp)}
+.st .b{min-height:var(--bh);padding:4px 8px;font-size:16px;line-height:1.2;width:100%}
+.st .b.start{min-height:58px;font-size:21px}
+.st #who,.st #nam{max-width:none;overflow:hidden;text-overflow:ellipsis}
+.st .how summary{min-height:var(--bh);padding:0 8px;display:grid;grid-auto-flow:column;gap:4px;place-content:center;align-items:center;font-size:16px}.st .how[open]{grid-column:1/-1}
+@media (max-width:350px){.st{--gp:8px;--bh:46px}.st .b,.st .how summary{font-size:15px}.st .seg button{height:52px}.st .b.start{min-height:52px}}
+@media (orientation:portrait) and (max-height:700px){.st{--gp:8px;--bh:46px}.st .seg button{height:52px}.st .b.start{min-height:52px}}
+@media (min-width:700px) and (min-height:900px) and (orientation:portrait){.st{--gp:14px;--bh:62px;padding:18px 24px 24px}.st .b,.st .how summary,.st .seg.s button,.st .seg.lo button{font-size:19px}.st .seg button{height:74px;font-size:19px}.st .seg small{font-size:16px}.st .b.start{min-height:72px;font-size:25px}.st .ctl h2{font-size:23px}}
+/* phone held sideways, laptop: picture on the left, buttons on the right */
+@media (orientation:landscape) and (min-width:560px){
+.st{max-width:1120px;grid-template:46px minmax(0,1fr)/minmax(0,1fr) minmax(0,1.1fr);column-gap:26px}.st>.top{grid-column:1/-1}
+.pics{position:sticky;top:8px;height:calc(100vh - 76px);height:calc(100dvh - 76px);max-height:none}.ctl{align-content:center}}
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px){.st{--gp:13px;padding-top:18px}.pics{height:calc(100vh - 96px);height:calc(100dvh - 96px)}}
+@media (orientation:landscape) and (max-height:460px){.st{--gp:6px;--bh:38px;grid-template-rows:38px minmax(0,1fr);padding-top:6px;padding-bottom:6px}.st>.top h1{font-size:23px}.st>.top .ic,.st>.top .snd{width:38px;height:38px}
+.pics{height:calc(100vh - 58px);height:calc(100dvh - 58px)}.st .seg button{height:44px;font-size:15px}.st .seg small{font-size:12px}.st .seg.s button,.st .seg.lo button,.st .b,.st .how summary{font-size:15px}.st .b,.st .how summary{border-radius:11px}.st .b.start{min-height:42px;font-size:18px}.st #ol h2,.st #dg h2{display:none}}

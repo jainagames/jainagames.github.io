@@ -44,7 +44,7 @@
 .rd.match b{display:block;color:var(--red);font-size:18px;line-height:1.2}.rd.match .m{color:var(--pink);font-weight:700;font-size:16px;line-height:1.25}.rd.match .x{font-size:15px;line-height:1.32;margin-top:3px}
 @media (max-width:374px){.rd.match{grid-template-columns:84px minmax(0,1fr)}.rd.match img{width:84px;height:84px}.rd.match .x{font-size:14px}.rd.match b{font-size:17px}.rd.match .m{font-size:15px}}
 /* wide screens: the reading box stands on the right */
-@media (min-width:820px),(orientation:landscape) and (max-height:560px){
+@media (min-width:820px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){
 #game{grid-template:46px 52px minmax(0,1fr)/minmax(0,1fr) clamp(250px,31vw,380px);gap:8px 14px}.bar,.ps{grid-column:1/-1}
 .rd,.rd.match{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);padding:12px;text-align:center}
 .slot{min-height:0}.slot.pic{position:relative}.slot.pic img{position:absolute;inset:0;height:100%;width:100%}
@@ -67,5 +67,7 @@ dialog b{color:var(--red);font-size:23px}dialog .m{color:var(--pink);font-weight
 .ps[style*="n:3"] span,.ps[style*="n:4"] span{grid-column:1/-1;font-size:13.5px;line-height:1.35;text-align:center}
 .ps[style*="n:3"] .num,.ps[style*="n:4"] .num{font-size:20px;line-height:1.1;grid-column:1/-1;text-align:center}
 .ps[style*="n:3"] i,.ps[style*="n:4"] i{position:absolute;top:0;right:0;margin:0;font-size:0;width:12px;height:12px;border-radius:50%;background:var(--ok)}.ps>div{position:relative}}
-@media (min-width:820px),(orientation:landscape) and (max-height:560px){.strip{grid-column:1/-1}}
+@media (min-width:820px) and (orientation:landscape),(orientation:landscape) and (max-height:560px){.strip{grid-column:1/-1}}
 .alld{position:absolute;inset:auto;display:grid;justify-items:center;gap:10px;text-align:center;background:#fff;border-radius:18px;box-shadow:0 0 0 3px #0fae57,0 10px 30px #0004;padding:16px 20px;max-width:calc(100% - 16px)}.alld .num{font-size:24px;color:var(--red)}.alld .b{min-width:190px}
+
+@media (min-width:700px) and (min-height:900px) and (orientation:portrait){#game{grid-template-rows:52px 62px minmax(0,1fr) 270px;gap:12px;padding:14px 18px}.slot.pic img{width:250px;height:250px}.slot b,.rd.match b{font-size:25px}.slot p,.rd.match .m{font-size:22px}.rd.match{grid-template-columns:230px minmax(0,1fr);gap:20px;padding:14px}.rd.match img{width:230px;height:230px}.rd.match .x{font-size:20px;margin-top:8px}}

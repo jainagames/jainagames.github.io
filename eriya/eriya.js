@@ -13,14 +13,14 @@ function screen(html, mood) { OL.left(); clearInterval(tick); clearTimeout(G?.wa
 
 /* ---------- start page ---------- */
 function start() {
-  screen(`<div class="page"><header class="top"><a class="ic" href="../index.html" aria-label="Jaina Games का होम">${HOME}</a><h1>Eriya Yatana</h1><i class="sn"></i></header>
+  screen(`<div class="page st"><header class="top"><a class="ic" href="../index.html" aria-label="Jaina Games का होम">${HOME}</a><h1>Eriya Yatana</h1><i class="sn"></i></header>
+    <div class="pics"><img class="rd9" src="cards/back.webp" alt=""><img class="rd9" src="cards/p13.webp" alt=""></div><div class="ctl">
     <div class="seg s" style="--n:2"><button data-w="net" aria-pressed="${tab === 'net'}">ऑनलाइन</button><button data-w="one" aria-pressed="${tab === 'one'}">इसी फोन पर</button></div>
     ${tab === 'net' ? '<div class="stack" id="ol"></div>' : `    <section><h2>कितनी जोड़ी?</h2><div class="seg" style="--n:3">${LEVELS.map(([n, t]) => `<button data-l="${n}">${t}<small>${n} जोड़ी</small></button>`).join('')}</div></section>
     <section><h2>कितने खिलाड़ी?</h2><div class="seg" style="--n:4">${[1, 2, 3, 4].map(n => `<button data-p="${n}">${n === 1 ? 'अकेले' : n}</button>`).join('')}</div></section>
     <section id="nm"></section>
     <button class="b start" id="go">खेल शुरू करें</button>`}
-    <button class="b g" id="ln">सभी 24 कार्ड सीखें</button>
-    <details class="how"><summary>कैसे खेलें</summary><ol><li>दो कार्ड खोलें।</li><li>चित्र और अर्थ की जोड़ी मिले तो अंक।</li><li>न मिले तो जगह याद रखें।</li></ol></details></div>`, 'home');
+    <div class="two"><button class="b g" id="ln">24 कार्ड सीखें</button><details class="how"><summary>कैसे खेलें</summary><ol><li>दो कार्ड खोलें।</li><li>चित्र और अर्थ की जोड़ी मिले तो अंक।</li><li>न मिले तो जगह याद रखें।</li></ol></details></div></div></div>`, 'home');
   app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { tab = b.dataset.w; start(); });
   $('#ln').onclick = learn; if (tab === 'net') return OL.panel($('#ol'));
   const paint = () => {

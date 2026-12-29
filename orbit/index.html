@@ -863,7 +863,7 @@ body:not(.tw) .table:before{display:none}
   <div class="st-grid" id="stGrid"></div>
 </section>
 </main>
-<footer>Jaina Timeless Orbit · Online · <b>v12.44</b></footer>
+<footer>Jaina Timeless Orbit · Online · <b>v12.45</b></footer>
 
 <!-- colour choice for Wild / +4 -->
 <div id="colorPick" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose colour">
@@ -1348,7 +1348,7 @@ function show(id){['home','passSetup','lanSetup','lobby','game','exam','reg','st
 function fitHeader(){document.documentElement.style.setProperty('--hdr',document.querySelector('.brand').offsetHeight+'px')}
 function showMode(m){mode=m;show(m==='pass'?'passSetup':'lanSetup');if(m==='pass')renderNames();
   if(m==='lan'||m==='online'){net=m==='online'?'online':'lan';let on=net==='online';
-    $('lanTitle').textContent=on?'🌐 Jaina Timeless Orbit':'Join a local Wi-Fi room';
+    $('lanTitle').textContent=on?'🌐 Jaina Timeless Orbit':'Join a local Wi-Fi room';$('lanTitle').classList.toggle('hidden',!!on);
     ['codeRow','privRow'].forEach(x=>$(x).classList.toggle('hidden',on&&MODES.comp!==false));$('backRow').classList.toggle('hidden',on&&modeCount()<=1);$('homeExtra').classList.toggle('hidden',!on);
     $('quickRow').classList.toggle('hidden',!on);
     $('createBtn').textContent=on?'🔒 Private room banaiye':'Create room';$('joinBtn').textContent=on?'Code se judiye':'Join room';
@@ -1356,7 +1356,7 @@ function showMode(m){mode=m;show(m==='pass'?'passSetup':'lanSetup');if(m==='pass
     $('roomCode').placeholder=on?'Private room code (sirf code se judne ke liye)':'Room code (for joining)';
     $('lanMessage').textContent=on?'':'Start the host on the Windows computer first. All devices must use the same Wi-Fi/hotspot.';
     $('lanHelp').innerHTML=on?'':'On the host computer open <b>http://localhost:8765</b>. On phones open <b>http://HOST-IP:8765</b> (shown in the black host window).';
-    if(on&&!fbAvailable())setTimeout(()=>{if(!fbAvailable())$('lanMessage').textContent='Online mode abhi set nahi hai: firebase-config.js mein apna Firebase config daaliye (ONLINE-SETUP.txt dekhiye).'},1500);
+    if(on&&!fbAvailable())setTimeout(()=>{if(!fbAvailable())$('lanMessage').textContent='इंटरनेट से नहीं जुड़ पाए। इंटरनेट देखकर पेज फिर से खोलिए।'},1500);
     try{let n=localStorage.getItem('toName'),mb=localStorage.getItem('toMobile');if(n&&!$('playerName').value)$('playerName').value=n;if(mb&&!$('playerMobile').value)$('playerMobile').value=mb}catch(e){}}}
 function goHome(){stopPoll();closeOverlays();showHome()}   // the admin decides which ways of playing are offered
 function filterColors(hand){let cnt={};(hand||[]).map(cardColor).filter(c=>colors.includes(c)).forEach(c=>cnt[c]=(cnt[c]||0)+1);let any=Object.keys(cnt).length>0;
@@ -1950,7 +1950,7 @@ function fbAvailable(){let c=window.FIREBASE_CONFIG;return !!(window.firebase&&c
 async function fbInit(){
   if(ONLINE.db)return;
   if(!ONLINE.ready)ONLINE.ready=(async()=>{
-    if(!fbAvailable())throw Error('Online mode abhi set nahi hai: firebase-config.js mein apna Firebase config daaliye (ONLINE-SETUP.txt dekhiye).');
+    if(!fbAvailable())throw Error('इंटरनेट से नहीं जुड़ पाए। इंटरनेट देखकर पेज फिर से खोलिए।');
     if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);
     await firebase.auth().signInAnonymously();
     try{await firebase.auth().currentUser.getIdToken()}catch(e){}   // make sure the login reached the database (slow on some iPhones)

@@ -45,16 +45,15 @@ function screen(html, mood) { OL.left(); clearInterval(tick); G = null; app.inne
 /* ---------- start page ---------- */
 function start() {
   M = null;
-  screen(`<div class="page"><header class="top"><a class="ic" href="../index.html" aria-label="Jaina Games का होम">${HOME}</a><h1>Jaina Vibes</h1><i class="sn"></i></header>
-    <button class="hero" id="tr" aria-label="लेश्या वृक्ष, बड़ा देखें"><img src="tree.webp" width="468" height="627" alt="लेश्या वृक्ष: छह व्यक्ति, छह लेश्या"></button>
+  screen(`<div class="page st"><header class="top"><a class="ic" href="../index.html" aria-label="Jaina Games का होम">${HOME}</a><h1>Jaina Vibes</h1><i class="sn"></i></header>
+    <div class="pics"><button class="tr" id="tr" aria-label="लेश्या वृक्ष, बड़ा देखें"><img src="tree.webp" width="468" height="627" alt="लेश्या वृक्ष: छह व्यक्ति, छह लेश्या"></button></div><div class="ctl">
     <div class="seg s" style="--n:2"><button data-w="net" aria-pressed="${tab === 'net'}">ऑनलाइन</button><button data-w="one" aria-pressed="${tab === 'one'}">इसी फोन पर</button></div>
     ${tab === 'net' ? '<div class="stack" id="ol"></div>' : `    <section><h2>कितना कठिन?</h2><div class="seg" style="--n:3">${LEVELS.map(([n, t, s]) => `<button data-l="${n}">${t}<small>${s}</small></button>`).join('')}</div></section>
     <section><h2>कितने खिलाड़ी?</h2><div class="seg" style="--n:4">${[1, 2, 3, 4].map(n => `<button data-p="${n}">${n === 1 ? 'अकेले' : n}</button>`).join('')}</div></section>
     <section id="kd"><h2>कौन सी पहेली?</h2><div class="seg" style="--n:2"><button data-k="print">असली गेम<small>छपी हुई टाइलें</small></button><button data-k="new">नई पहेली<small>हर बार अलग</small></button></div></section>
     <section id="nm"></section>
     <button class="b start" id="go">खेल शुरू करें</button>`}
-    <button class="b g" id="ln">छह लेश्या सीखें</button>
-    <details class="how"><summary>कैसे खेलें</summary><ol><li>टाइल खींचकर खाली जगह पर रखें।</li><li>घुमाने के लिए टाइल दबाएँ।</li><li>हर साइड पर एक जैसी लेश्या मिलाएँ।</li></ol></details></div>`, 'home');
+    <div class="two"><button class="b g" id="ln">छह लेश्या सीखें</button><details class="how"><summary>कैसे खेलें</summary><ol><li>टाइल खींचकर खाली जगह पर रखें।</li><li>घुमाने के लिए टाइल दबाएँ।</li><li>हर साइड पर एक जैसी लेश्या मिलाएँ।</li></ol></details></div></div></div>`, 'home');
   all('[data-w]').forEach(b => b.onclick = () => { tab = b.dataset.w; start(); });
   $('#ln').onclick = learn; $('#tr').onclick = tree; if (tab === 'net') return OL.panel($('#ol'));
   const paint = () => {

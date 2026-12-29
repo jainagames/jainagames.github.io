@@ -2,13 +2,13 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4e8d2">
 <title>Jaina Dobble</title>
-<link rel="icon" type="image/png" href="../shared/art/icon.png"><link rel="apple-touch-icon" href="../shared/art/icon.png">
+<link rel="icon" type="image/png" href="../shared/art/app-192.png"><link rel="apple-touch-icon" href="../shared/art/app-180.png">
+<link rel="manifest" href="../manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jaina Games">
 <meta name="claude:search" content="Jaina Dobble: a Spot It style card matching game with 57 round picture cards of Jain symbols. Players register with name and mobile, join a room of 2 to 6 or play the computer, and tap the one picture two cards share. Two modes, Classic Battle and Speed Challenge; after each round the matching picture is highlighted and the back of its card opens to read. Has events, results, a leaderboard, a learning gallery and an admin panel. Cream page, white round cards, marigold buttons.">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Mukta:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../shared/fonts.css?v=1">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js">
@@ -111,6 +111,8 @@ dialog{border:0;border-radius:22px;padding:20px;width:min(440px,calc(100vw - 28p
 table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:8px 5px;border-bottom:1px solid #eee0c8;vertical-align:middle}th{font-size:14px;color:var(--mute)}
 .scroll{overflow-x:auto}.code{font:800 44px "Baloo 2";color:var(--red);line-height:1}
 </style>
+<style>.ic{flex:none;width:46px;height:46px;border-radius:12px;background:var(--deep);display:grid;place-items:center;color:var(--red)}.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}a.b,.st .b{display:grid;place-items:center;text-align:center}</style>
+<link rel="stylesheet" href="../shared/start.css?v=1">
 <div class="demo" id="demo" hidden>ऑफलाइन टेस्ट: डेटा सिर्फ इसी ब्राउज़र में रहता है। कई खिलाड़ी टेस्ट करने के लिए रूम में "टेस्ट खिलाड़ी जोड़ें" दबाएँ।</div>
 <main id="app"></main>
 <dialog id="dlg"></dialog>
@@ -119,6 +121,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;p
 <script src="deck.js?v=47"></script>
 <script src="../shared/store.js?v=1"></script>
 <script src="../shared/sound.js?v=1"></script>
-<script src="app.js?v=50"></script>
+<script src="app.js?v=51"></script>
+<script src="../shared/app.js?v=1"></script>
 </body>
 </html>
