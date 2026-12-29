@@ -42,9 +42,11 @@ dialog{border:0;border-radius:20px;padding:18px;width:min(400px,calc(100vw - 28p
 @media (orientation:portrait) and (max-width:620px){.focus .games{grid-template-columns:minmax(0,480px)}}
 @media (orientation:landscape) and (max-height:460px){.focus .evt{padding:5px 8px;gap:0}.ev1{font-size:14px}.ev2{font-size:18px}.ev3{font-size:16px}.focus .game h2{font-size:20px;padding:4px}.focus .game .b{min-height:42px;font-size:18px}.focus .art{min-height:60px;flex-basis:60px}}
 </style>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="shared/fonts/baloo-2-devanagari-800-normal.woff2">
+<style>html.spl,html.spl body{background:#431e1d!important}html.spl body>:not(#splash){visibility:hidden}</style><script>try{if(top===window&&!/[?&]admin/.test(location.search)&&!sessionStorage.getItem('toSplash:'+location.pathname.replace(/index\.html$/,'')))document.documentElement.classList.add('spl')}catch(e){}setTimeout(function(){document.documentElement.classList.remove('spl')},4000)</script>
 </head>
 <body>
-<script src="shared/splash.js?v=2"></script>
+<script src="shared/splash.js?v=3"></script>
 <main>
 <header><h1>Jaina Games</h1><p class="sub">खेलते-खेलते जैन धर्म सीखें</p></header>
 <div class="games">

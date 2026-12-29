@@ -6,7 +6,8 @@
   window.splashReady = function () { ready = 1; check(); };
   var key = 'toSplash:' + location.pathname.replace(/index\.html$/, '');
   try { seen = sessionStorage.getItem(key); sessionStorage.setItem(key, '1'); } catch (e) {}
-  if (/[?&]admin/.test(location.search) || window.top !== window || (seen && !again)) return;
+  var H = document.documentElement; 
+  if (/[?&]admin/.test(location.search) || window.top !== window || (seen && !again)) { H.classList.remove('spl'); return; }
   var css = document.createElement('style');
   css.textContent = '@font-face{font-family:SplashB;font-weight:800;font-display:block;src:url(' + base + 'fonts/baloo-2-devanagari-800-normal.woff2);unicode-range:U+0900-097F,U+200C-200D}@font-face{font-family:SplashB;font-weight:800;font-display:block;src:url(' + base + 'fonts/baloo-2-latin-800-normal.woff2);unicode-range:U+0000-00FF}' +
     '#splash{--w:min(100vw,calc((100vh - 118px)*.98),680px);--w:min(100vw,calc((100dvh - 118px)*.98),680px);position:fixed;inset:0;z-index:9999;background:#431e1d;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s}' +
@@ -19,7 +20,7 @@
   document.head.appendChild(css);
   var d = document.createElement('div'); d.id = 'splash';
   d.innerHTML = '<img src="' + base + 'art/guruma.webp" width="1070" height="1087" alt="किरण की उज्ज्वल प्रभा"><p>आत्मलक्ष्यी साध्वीरत्ना<b>पूज्य श्री किरणप्रभाजी म. सा.</b></p><i><s></s><s></s><s></s></i>';
-  me.after(d);
+  me.after(d); setTimeout(function () { H.classList.remove('spl'); }, 60);   // the page was dark until now, so nothing is seen before the picture
   var im = d.firstChild;
   function off() { if (done) return; done = 1; d.className = 'bye'; setTimeout(function () { d.remove(); }, 500); }
   function check() { if (!done && ready && shown && (seen || Date.now() - t0 >= 2500)) off(); }
