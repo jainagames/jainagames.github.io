@@ -862,7 +862,7 @@ body:not(.tw) .table:before{display:none}
   <div class="st-grid" id="stGrid"></div>
 </section>
 </main>
-<footer>Jaina Timeless Orbit · Online · <b>v12.42</b></footer>
+<footer>Jaina Timeless Orbit · Online · <b>v12.43</b></footer>
 
 <!-- colour choice for Wild / +4 -->
 <div id="colorPick" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose colour">
@@ -2577,7 +2577,7 @@ function regDraw(){let c=REG.cfg,k=RGF.step,amt=esc(c.amount||20),own=regOwnQr(c
       <label class="rg-l">मोबाइल नंबर (10 अंक)<input id="rgM" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" value="${esc(RGF.m)}" oninput="regMob()"></label>
       <div id="rgStatus" style="display:none"></div>
       <label class="rg-l rg-more">पूरा नाम<input id="rgN" maxlength="40" autocomplete="name" value="${esc(RGF.n)}"></label>
-      <div class="rg-two rg-more"><label class="rg-l">उम्र (साल)<input id="rgA" inputmode="numeric" maxlength="2" value="${esc(RGF.a)}"></label><label class="rg-l">शहर / गाँव<input id="rgC" maxlength="40" value="${esc(RGF.c)}"></label></div>
+      <div class="rg-two rg-more"><label class="rg-l">उम्र (${REG_AGE[0]}-${REG_AGE[1]} साल)<input id="rgA" inputmode="numeric" maxlength="2" value="${esc(RGF.a)}"></label><label class="rg-l">शहर / गाँव<input id="rgC" maxlength="40" value="${esc(RGF.c)}"></label></div>
       <div class="rg-msg" id="rgMsg"></div></div>
     <div class="rg-ft one"><button class="btn" id="rgNext" onclick="regGo(2)">आगे: फ़ीस ₹${amt}</button></div>`
   :k===2?`<div class="rg-card mid"><div class="qrbox" id="rgQr">${own?`<img src="${REG_QR.img}" alt="UPI QR: ${esc(c.upi)}">`:regQr(link)}</div>
@@ -2595,7 +2595,8 @@ function regDraw(){let c=REG.cfg,k=RGF.step,amt=esc(c.amount||20),own=regOwnQr(c
   $('regBody').querySelectorAll('input').forEach(x=>{x.addEventListener('input',()=>{regRead();if($('rgMsg'))$('rgMsg').textContent=''});x.addEventListener('focus',()=>setTimeout(()=>x.scrollIntoView({block:'nearest'}),350))});
   if(k===1)regStatus()}
 function regRead(){let v=(i,k,f)=>{if($(i))RGF[k]=f?$(i).value.replace(/\D/g,''):$(i).value.trim()};v('rgM','m',1);v('rgN','n');v('rgA','a',1);v('rgC','c');v('rgU','u',1);regKeep()}
-function regBad(){if(RGF.m.length!==10)return '10 अंकों का मोबाइल नंबर लिखिए।';if(RGF.n.length<2)return 'पूरा नाम लिखिए।';if(!(+RGF.a>=3&&+RGF.a<=99))return 'उम्र सही लिखिए।';if(RGF.c.length<2)return 'शहर / गाँव लिखिए।';return ''}
+const REG_AGE=[5,15];   // the event is for children of this age
+function regBad(){if(RGF.m.length!==10)return '10 अंकों का मोबाइल नंबर लिखिए।';if(RGF.n.length<2)return 'पूरा नाम लिखिए।';if(!RGF.a)return 'उम्र लिखिए।';if(!(+RGF.a>=REG_AGE[0]&&+RGF.a<=REG_AGE[1]))return `यह Event ${REG_AGE[0]} से ${REG_AGE[1]} साल के बच्चों के लिए है।`;if(RGF.c.length<2)return 'शहर / गाँव लिखिए।';return ''}
 function regGo(k){regRead();if(k===2&&RGF.step===1){let e=RGF.block?'इस नंबर का registration पहले से है।':regBad();if(e){$('rgMsg').textContent=e;$('rgMsg').scrollIntoView({block:'nearest'});return}}RGF.step=k;regKeep();regDraw()}
 function regStatus(){let st=$('rgStatus');if(!st)return;st.style.display=RGF.st?'':'none';st.innerHTML=RGF.st||'';document.querySelectorAll('.rg-more').forEach(x=>x.style.display=RGF.block?'none':'');$('rgNext').style.display=RGF.block?'none':''}
 async function regMob(){if($('rgM')){$('rgM').value=$('rgM').value.replace(/\D/g,'');regRead()}let m=RGF.m;RGF.st='';RGF.block=false;regStatus();
