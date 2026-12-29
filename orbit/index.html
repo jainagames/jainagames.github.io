@@ -723,6 +723,7 @@ body:not(.tw) .table:before{display:none}
 .ex-rv.ok{border-color:#5aa07b;background:#f0f9f3}.ex-rv.no{border-color:#d08a80;background:#fdf2f0}
 .ex-rv .q{font-weight:800}.ex-rv .a{margin-top:4px}
 .btn.exam-go{background:linear-gradient(180deg,#d97b1f,#b85d0c);border-color:#a3520b;color:#fff;min-height:54px;font-size:18px}
+.rg-two{grid-template-columns:minmax(132px,2fr) 3fr!important;align-items:end}.rg-two .rg-l{white-space:nowrap;min-width:0}.rg-two input{width:100%;min-width:0}
 </style>
 <link rel="preload" as="image" href="../shared/art/guruma.webp">
 <!-- Online mode (internet): Firebase. Loaded with defer, so the offline modes work without internet. -->
@@ -862,7 +863,7 @@ body:not(.tw) .table:before{display:none}
   <div class="st-grid" id="stGrid"></div>
 </section>
 </main>
-<footer>Jaina Timeless Orbit · Online · <b>v12.43</b></footer>
+<footer>Jaina Timeless Orbit · Online · <b>v12.44</b></footer>
 
 <!-- colour choice for Wild / +4 -->
 <div id="colorPick" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Choose colour">
@@ -2577,7 +2578,7 @@ function regDraw(){let c=REG.cfg,k=RGF.step,amt=esc(c.amount||20),own=regOwnQr(c
       <label class="rg-l">मोबाइल नंबर (10 अंक)<input id="rgM" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" value="${esc(RGF.m)}" oninput="regMob()"></label>
       <div id="rgStatus" style="display:none"></div>
       <label class="rg-l rg-more">पूरा नाम<input id="rgN" maxlength="40" autocomplete="name" value="${esc(RGF.n)}"></label>
-      <div class="rg-two rg-more"><label class="rg-l">उम्र (${REG_AGE[0]}-${REG_AGE[1]} साल)<input id="rgA" inputmode="numeric" maxlength="2" value="${esc(RGF.a)}"></label><label class="rg-l">शहर / गाँव<input id="rgC" maxlength="40" value="${esc(RGF.c)}"></label></div>
+      <div class="rg-two rg-more"><label class="rg-l">उम्र (${REG_AGE[0]}–${REG_AGE[1]} साल)<input id="rgA" inputmode="numeric" maxlength="2" value="${esc(RGF.a)}"></label><label class="rg-l">शहर / गाँव<input id="rgC" maxlength="40" value="${esc(RGF.c)}"></label></div>
       <div class="rg-msg" id="rgMsg"></div></div>
     <div class="rg-ft one"><button class="btn" id="rgNext" onclick="regGo(2)">आगे: फ़ीस ₹${amt}</button></div>`
   :k===2?`<div class="rg-card mid"><div class="qrbox" id="rgQr">${own?`<img src="${REG_QR.img}" alt="UPI QR: ${esc(c.upi)}">`:regQr(link)}</div>
